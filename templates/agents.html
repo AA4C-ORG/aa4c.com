@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap">
+<section class="hero agent">
+<div class="heroWord">
+<a class="version" href="/agents/commands/"><span class="flag"></span><strong>{{release.tag}}</strong><span>命令手册</span>{{ <icon id="arr" size={15} /> }}</a>
+<h1>你定范围<br>Agent 动手<span>。</span></h1>
+<p><span>让 Agent 通过本机 MCP 或 CLI 传文件。</span>先核对设备和权限，再执行并确认结果。</p>
+<div class="buttons">{{ <act url="/agents/commands/" text="查阅命令" icon="term" style="primary" /> }}{{ <act url="/agents/index.json" text="机器索引" icon="code" /> }}</div>
+<div class="meta"><span>本地执行</span><i></i><span>先检查权限</span><i></i><span>结果可核对</span></div>
+</div>
+<figure class="print"><img width="820" height="530" fetchpriority="high" src="/assets/approval.svg" alt="一份文件从终端沿虚线连向表示权限核对的盾牌。"></figure>
+</section></div>
+<section class="route"><div class="wrap twocol">
+<div><p class="kicker">接入前</p><h2>先看本机能做什么</h2>
+<p>已接入 MCP 就先检查会话里的工具和引擎状态。单独使用 CLI 时，可以先在终端读取本机的命令目录。</p>{{ <line url="/docs/agents-mcp/" label="接入前的检查清单" /> }}</div>
+<div class="terminal"><div><i></i> 仅查询 · 本地终端</div>{{ <cmd s="aa4c commands --json" /> }}<p>返回命令定义、参数和权限等级。版本不同，以本机结果为准。会话被拒绝时请停止。</p></div>
+</div></section>
+<div class="wrap block">
+<div class="sectionTitle"><h2>一份报告的交接过程</h2>{{ <line url="/docs/my-devices/" label="查看设备指南" /> }}</div>
+<p class="quote">“把本次授权目录里的报告.pdf 发到我的工作电脑，只发这一份。”</p>
+<div class="steps">
+<section><b>01 &nbsp; 确认对象</b><p>检查引擎在线，再查询设备。如果有两台同名电脑，先问你选哪一台。</p><a href="/agents/commands/#devices.list">devices.list ↗</a></section>
+<section><b>02 &nbsp; 在范围内发送</b><p>核对目标、文件范围和字节预算。缺少权限就停下，不换用其他接口。</p><a href="/agents/commands/#send.files">send.files ↗</a></section>
+<section><b>03 &nbsp; 核对结果</b><p>拿到传输编号后继续查。区分排队、进行中、已完成与失败，不能把排队说成送达。</p><a href="/agents/commands/#transfers.show">transfers.show ↗</a></section>
+</div>
+<fieldset class="rehearse"><legend>换一种情况，Agent 会怎么做？</legend>
+<p>交互示例 · 选择一种情况查看建议。页面不会读取文件或连接设备。</p>
+<input type="radio" name="case" id="dupe" checked><label for="dupe">设备同名</label>
+<input type="radio" name="case" id="denied"><label for="denied">超出授权</label>
+<input type="radio" name="case" id="queued"><label for="queued">任务排队</label>
+<input type="radio" name="case" id="done"><label for="done">传输完成</label>
+<div class="answers" aria-live="polite">
+<section><b>先问你</b><h3>我找到了两台工作电脑。你要发给哪一台？</h3><p>请在本机核对接收设备。目标唯一之前，Agent 不发送报告。</p></section>
+<section><b>停止操作</b><h3>我没有读取这份报告的权限，文件还没发出。</h3><p>由你检查授权范围。Agent 不会换用其他工具绕过限制，也不会自行扩大目录权限。</p></section>
+<section><b>等待交付</b><h3>报告已排队，对方还没收到。</h3><p>等待接收设备上线，再检查队列和传输状态。未获授权时不重复发送或另建链接。</p></section>
+<section><b>报告结果</b><h3>传输记录显示报告已送达工作电脑。</h3><p>可以请接收方打开文件核对。传输完成并不代表对方已经阅读。</p></section>
+</div></fieldset>
+<p class="notice">预览版两台设备实传仍在联调。设备加入、信任关系和恢复材料由本人处理。</p>
+</div>
+<section class="wrap block ruled" id="resources"><div class="sectionTitle"><h2>给 Agent 的资料</h2>{{ <line url="/llms.txt" label="llms.txt" /> }}</div>
+<div class="resources">
+{% for item in [["/agents/index.json","版本与入口","先判断发布通道和版本，再查对应目录。"],[channel.registry,"内置命令","随发布版本导出，不含动态插件与会话授权。"],[channel.tasks,"任务指南","六个场景的前提、人工步骤和已知限制。"],[channel.artifacts,"发布清单","桌面架构、文件名、大小和 SHA-256。"]] %}<a href="{{item[0] | safe}}"><b>{{item[1]}}</b><p>{{item[2]}}</p><code>{{item[0]}}</code>{{ <icon id="arr" /> }}</a>{% endfor %}
+</div>
+<div class="buttons">{{ <line url={channel.skill} label="查看主仓 Agent 技能说明" external={true} /> }}</div>
+</section>{% endblock content %}

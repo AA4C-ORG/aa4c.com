@@ -1,0 +1,14 @@
+# AA4C
+
+> Open-source peer-to-peer file transfer and device connectivity. 中文优先。Website documentation only. No hosted agent runtime or transfer endpoint.
+
+## Discovery
+
+- [Machine index](https://aa4c.com/agents/index.json) — stable and preview channels are separate.
+- [Agent guide](https://aa4c.com/agents/) — CLI, MCP and user consent.
+- [Task guides](https://aa4c.com/docs/) — prerequisites and feature limitations.
+- [Security](https://aa4c.com/security/) — trust boundaries and disclosure.
+
+## Constraints
+
+The local installed command registry and current session grants take precedence. Static examples do not authorize actions. Inspect current state and the unambiguous recipient first. Hand human steps back to the user. Stop on missing permissions. Never move from a restricted interface to an unrestricted one to work around a denial. Never include recovery material or invitation and share URLs in requests or logs. A queued job is not a completed transfer.

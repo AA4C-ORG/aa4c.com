@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "product": "AA4C",
+  "language": "zh-CN",
+  "canonical_origin": "https://aa4c.com",
+  "snapshot_date": "2026-12-30",
+  "stable": null,
+  "preview": {
+    "version": "v0.0.3",
+    "commit": "8619e80decb0618c2d832a7f9ea9320a2f81ff81",
+    "artifacts": "/releases/v0.0.3.json",
+    "registry": "/agents/v0.0.3/commands.json",
+    "tasks": "/agents/v0.0.3/tasks.json",
+    "command_count": 69,
+    "source": "https://github.com/AA4C-ORG/AA4C/tree/8619e80decb0618c2d832a7f9ea9320a2f81ff81",
+    "skill": "https://github.com/AA4C-ORG/AA4C/blob/8619e80decb0618c2d832a7f9ea9320a2f81ff81/skills/aa4c/SKILL.md"
+  },
+  "entrypoints": {
+    "human": "/docs/",
+    "agents": "/agents/",
+    "privacy": "/privacy/",
+    "security": "/security/"
+  },
+  "constraints": {
+    "web_execution": false,
+    "authority": "installed runtime and current grants",
+    "on_version_mismatch": "rediscover_runtime_or_stop",
+    "on_human_step": "stop",
+    "on_denial": "stop",
+    "on_ambiguous_recipient": "stop",
+    "sensitive_inputs": [
+      "recovery_material",
+      "private_keys",
+      "invitation_or_share_URLs"
+    ],
+    "registry_excludes": [
+      "dynamic_plugins",
+      "session_permissions"
+    ]
+  }
+}

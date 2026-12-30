@@ -1,0 +1,26 @@
+{% component icon(id,size=19) %}<svg width="{{size}}" height="{{size}}" class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if id == "down" %}<path d="M12 2v13m-5-5 5 5 5-5M3 14v5q0 2 2 2h14q2 0 2-2v-5"/>
+{% elif id == "ext" %}<path d="M5 19 19 5M6 5h13v13"/>
+{% elif id == "arr" %}<path d="M2 12h19m-7-7 7 7-7 7"/>
+{% elif id == "back" %}<path d="M22 12H3m7 7-7-7 7-7"/>
+{% elif id == "term" %}<path d="m4 5 7 7-7 7m8-1h8"/>
+{% elif id == "copy" %}<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16q-2 0-2-2V5q0-2 2-2h9q2 0 2 2"/>
+{% elif id == "git" %}<path d="M8 21v-3q0-1.4 1-2c-4-.5-6-2.3-6-6q0-2.4 1.8-4c-.6-1-.4-3 0-4q2 0 4.2 1.6 3-.9 6 0Q17.3 2 19 2q1 2 0 4 2 1.7 2 4c0 3.7-2 5.5-6 6q1 .75 1 2v3M8 19c-5 1-4-3-6-3"/>
+{% elif id == "lock" %}<rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/>
+{% elif id == "code" %}<path d="m8 5-6 7 6 7m8-14 6 7-6 7m-3-14-2 14"/>
+{% elif id == "apple" %}<path fill="currentColor" stroke="none" d="M17.1 12.6c0-2.5 2.1-3.8 2.2-3.9C18.1 7 16.3 6.7 15.6 6.7c-1.6-.2-3 .9-3.8.9-.7 0-2.1-.9-3.4-.9-1.8 0-3.6 1.2-4.6 2.8-2 3.4-.5 8.2 1.4 11 1 1.4 2 2.4 3.3 2.3 1.3-.1 1.9-.8 3.7-.8 1.7 0 2.3.8 3.6.7 1.5 0 2.4-1.2 3.3-2.5.9-1.4 1.3-2.9 1.3-3-.1-.1-3.3-1.2-3.3-4.6zM15.5 4.9C16.5 3.8 17 2.4 16.8 1c-1.3.1-2.7.9-3.5 1.9-.9 1-1.5 2.4-1.3 3.6 1.3.1 2.6-.6 3.5-1.6z"/>
+{% elif id == "windows" %}<path fill="currentColor" stroke="none" d="M2 4 10.7 3v8H2zm0 9h8.7v8L2 20zm10.7-10.2L22 1.5V11h-9.3zm0 10.2H22v9.5l-9.3-1.3z"/>
+{% elif id == "linux" %}<rect x="2" y="3" width="20" height="18" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/>
+{% elif id == "laptop" %}<rect x="4" y="4" width="16" height="12" rx="2"/><path d="M2 19h20"/>
+{% elif id == "phone" %}<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>
+{% elif id == "x" %}<path d="M5 5l14 14M19 5 5 19"/>
+{% elif id == "help" %}<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2Q12 12 12 14m0 3h.01"/>
+{% elif id == "menu" %}<path d="M3 8h18M3 16h18"/>
+{% elif id == "find" %}<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+{% else %}<path d="m4 12 5 5L20 6"/>{% endif %}</svg>{% endcomponent %}
+
+{% component logo() %}<a class="logo" href="/" aria-label="AA4C 首页"><img width="47" height="36" src="/assets/mark.svg" alt="">AA4C</a>{% endcomponent %}
+{% component act(url,text,icon="arr",style="") %}<a href="{{url | safe}}" class="btn {{style}}"{% if url is starting_with(pat="https://") %} rel="noopener noreferrer"{% endif %}>{{ <icon id={icon} /> }}{{text}}</a>{% endcomponent %}
+{% component line(url,label,external=false) %}<a class="line" href="{{url | safe}}"{% if external %} rel="noopener noreferrer"{% endif %}>{{label}} {% if external %}{{ <icon id="ext" size={15} /> }}{% else %}{{ <icon id="arr" size={17} /> }}{% endif %}</a>{% endcomponent %}
+{% component cmd(s) %}<pre class="clipboard"><code>{{s}}</code></pre>{% endcomponent %}
+{% component nav(current) %}{% for v in [["/","概览"],["/features/","使用场景"],["/docs/","指南"],["/agents/","Agent"],["/security/","安全"]] %}<a href="{{ v[0] | safe }}"{% if current==v[0] %} aria-current="page"{% elif current is starting_with(pat=v[0]) and v[0]!="/" %} class="near"{% endif %}>{{ v[1] }}</a>{% endfor %}{% endcomponent %}

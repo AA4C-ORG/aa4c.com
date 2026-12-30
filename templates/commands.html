@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+{% set labels=load_data(path="data/labels.zh.json") %}
+{% set registry=load_data(path="static" ~ channel.registry) %}
+<div class="wrap block catalog">
+<div class="eyebrow"><a href="/agents/">AGENT</a> / {{release.tag}}</div>
+<div class="sectionTitle"><h1>命令手册</h1>{{ <line url={channel.registry} label="原始 JSON" /> }}</div>
+<p class="lead">{{registry | length}} 条内置命令，中文短标题方便查找，展开可读预览版原文与参数。权限取决于当前会话，标有「需本人」的步骤都要交还给人。</p>
+<div class="tiers">
+<div><b>read</b> 读取信息</div>
+<div><b>act</b> 执行操作，先核对授权</div>
+<div><b>trust</b> 变更信任，仅本人，MCP 默认不提供</div>
+</div>
+<div class="filters" hidden><input type="search" placeholder="查命令名、中文用途或「需本人」" aria-label="搜索命令" autocomplete="off"><select aria-label="按权限筛选"><option value="">全部权限</option><option>read</option><option>act</option><option>trust</option></select><button type="button">重置</button><output aria-live="polite"></output></div>
+{% for c in registry %}
+<details class="command" id="{{c.id}}" data-tier="{{c.tier}}">
+<summary><span><code>{{c.id}}</code> <em>{{c.tier}}</em>{% if c.human_step %}<small>需本人</small>{% endif %}</span><span>{{labels[c.id]}}</span></summary>
+<div class="spec"><p>{{c.summary}}</p><p>文件路径权限 <code>{{c.path_access}}</code> · 操作影响 <code>{{c.effects | join(sep=", ")}}</code> · 幂等 {% if c.idempotent %}是{% else %}否{% endif %} · 长任务 {% if c.long_running %}是{% else %}否{% endif %}</p>
+<div><div><b>参数</b><pre><code>{{c.params | json_encode(pretty=true)}}</code></pre></div><div><b>结果</b><pre><code>{{c.result | json_encode(pretty=true)}}</code></pre></div></div>
+<a class="line" href="#{{c.id}}">定位到这条命令 #</a></div></details>{% endfor %}
+</div>{% endblock content %}

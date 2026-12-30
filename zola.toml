@@ -1,0 +1,11 @@
+base_url = "https://aa4c.com"
+title = "AA4C"
+default_language = "zh"
+compile_sass = false
+generate_feeds = false
+build_search_index = false
+minify_html = false
+
+[markdown]
+render_emoji = false
+

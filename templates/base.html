@@ -1,0 +1,37 @@
+
+{% set directory=load_data(path="static/agents/index.json") %}
+{% set channel=directory.preview %}
+{% set release=load_data(path="static" ~ channel.artifacts) %}
+{% set tasks=load_data(path="static" ~ channel.tasks) %}
+{% set here=current_path | default(value="/404.html") %}
+{% set landing=here=="/i/" or here=="/s/" %}
+{% set page_title %}{% if page %}{{ page.title }} · AA4C{% elif section %}AA4C · 文件直传，设备互联{% else %}找不到页面 · AA4C{% endif %}{% endset %}
+{% set page_desc %}{% if page and page.description %}{{ page.description }}{% else %}AA4C 是开源的点对点文件传输与设备互联工具。查看桌面预览版、使用指南与 Agent 接入说明。{% endif %}{% endset %}
+{% set is_not_found=here=="/404.html" %}
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<title>{{ page_title }}</title>
+<meta name="description" content="{{ page_desc }}">
+{% if not landing and not is_not_found %}<link rel="canonical" href="{{ config.base_url ~ here }}">
+<meta property="og:site_name" content="AA4C"><meta property="og:type" content="website"><meta property="og:title" content="{{ page_title }}"><meta property="og:description" content="{{ page_desc }}">{% endif %}
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/web.css">
+{% if not landing %}<link rel="alternate" type="application/json" title="AA4C Agent 资料索引" href="/agents/index.json">{% endif %}
+{% if here == "/agents/commands/" or here == "/download/" or here=="/agents/" or here=="/docs/quick-start/" %}<script src="/assets/tools.js" defer></script>{% endif %}
+</head><body{% if landing %} class="landing"{% endif %}>
+{% if not landing %}<a class="skip" href="#main">跳到正文</a>{% endif %}
+<header><div class="wrap nav">{{ <logo  /> }}
+{% if not landing %}<nav class="wide" aria-label="主导航">{{ <nav current={here} /> }}</nav>
+<div class="right"><a class="git" href="https://github.com/AA4C-ORG/AA4C" rel="noopener noreferrer">{{ <icon id="git" size={21} /> }} GitHub {{ <icon id="ext" size={13} /> }}</a><a class="smallbtn" href="/download/">下载 {{ <icon id="down" size={16} /> }}</a>
+<details class="mobile"><summary aria-label="导航菜单">{{ <icon id="menu" size={24} /> }}</summary><nav aria-label="移动端导航">{{ <nav current={here} /> }}<a href="https://github.com/AA4C-ORG/AA4C" rel="noopener noreferrer">GitHub ↗</a></nav></details></div>
+{% else %}<span class="quiet">{{ <icon id="lock" size={16} /> }} 链接使用指南</span>{% endif %}</div></header>
+<main id="main">{% block content %}{% endblock content %}</main>
+{% if not landing %}<footer><div class="wrap">
+<div class="footgrid"><div>{{ <logo  /> }}<p>开源的点对点文件传输与设备互联工具。</p><a href="mailto:support@aa4c.com">support@aa4c.com</a></div>
+<div><b>使用 AA4C</b><a href="/download/">下载与校验</a><a href="/docs/">使用指南</a><a href="/docs/faq/">常见问题</a><a href="/changelog/">更新记录</a></div>
+<div><b>开发与自动化</b><a href="/agents/">Agent 接入</a><a href="/agents/commands/">命令手册</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/AA4C-ORG/AA4C/blob/{{channel.commit}}/book/src/SUMMARY.md" rel="noopener noreferrer">设计书 ↗</a></div>
+<div><b>信任与支持</b><a href="/security/">安全架构</a><a href="/privacy/">隐私说明</a><a href="mailto:dev@aa4c.com">报告安全问题</a><a href="https://github.com/AA4C-ORG/AA4C" rel="noopener noreferrer">GitHub ↗</a></div></div>
+<div class="footbase"><span>AA4C &nbsp; / &nbsp; {{release.tag}} 开发者预览</span><a href="https://github.com/AA4C-ORG/AA4C/blob/{{channel.commit}}/LICENSE" rel="noopener noreferrer">Apache-2.0 ↗</a></div></div></footer>
+{% else %}<footer class="safefoot"><a href="/privacy/">隐私说明</a> · <a href="/security/">安全说明</a></footer>{% endif %}
+</body></html>

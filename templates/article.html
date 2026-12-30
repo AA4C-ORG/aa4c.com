@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap docbox">
+<aside><a href="/docs/" class="eyebrow">全部指南</a><nav aria-label="指南目录">
+<a href="/docs/quick-start/" {% if here=="/docs/quick-start/" %}aria-current="page"{% endif %}>第一次使用</a>
+{% for t in tasks.tasks %}<a href="{{t.guide | safe}}"{% if t.guide==here %} aria-current="page"{% endif %}>{{t.title}}</a>{% endfor %}
+<a href="/docs/faq/" {% if here=="/docs/faq/" %}aria-current="page"{% endif %}>常见问题</a></nav>
+</aside>
+<article class="prose">
+<a class="crumb" href="/docs/">指南</a> &nbsp; / &nbsp; {{release.tag}} 开发者预览
+<h1>{{page.title}}</h1>
+{% if here=="/docs/quick-start/" %}
+<p class="lead">准备两台可信电脑和一份没有敏感信息的小文件。先验证安装，再尝试传输。附近发现和跨网连接仍在联调。</p>
+<h2>01 &nbsp; 验证压缩包</h2><p>在<a href="/download/">下载页</a>选对系统和处理器。用对应命令计算 SHA-256，与发布值逐位核对后解压。系统拦截时请先停下核实来源。</p>
+<h2>02 &nbsp; 确认程序可以启动</h2><p>桌面用户打开解压目录中的 aa4c-desktop。命令行用户可在解压目录打开终端，读取命令清单。</p>
+<p>macOS 和 Linux</p>{{ <cmd s="./aa4c commands --json" /> }}
+<p>Windows PowerShell</p>{{ <cmd s=".\\aa4c.exe commands --json" /> }}
+<p>看到命令数组就说明本机程序可执行。此步骤不会向对方发文件。</p>
+<h2>03 &nbsp; 尝试两台设备互传</h2><p>两端打开桌面版。接入允许互访的同一网络，在首页核对接收设备，再选小文件发送。如果列表里没有目标，先看<a href="/docs/faq/">排障说明</a>。</p>
+<h2>04 &nbsp; 到接收端核对</h2><p>查看传输结果，再实际打开收到的文件。内容一致才算通过。若显示排队，请先等对方上线并检查记录，避免重复发送。</p>
+{{ <line url="/docs/nearby/" label="查看身边互传的前提" /> }}
+{% elif here=="/docs/faq/" %}
+<p class="lead">先区分安装、连接和授权。反馈时请附系统、应用版本和脱敏后的报错。</p>
+{% for pair in [
+["看不到附近的设备怎么办？","确认两端在线并处于可互访网络，检查是否使用隔离访客的 Wi-Fi。Windows 只检查受信任网络中对应应用的防火墙权限。预览版默认监听可能只覆盖本机，请勿关闭防火墙。"],
+["微信点开邀请，却只看到网页？","先核实发送人，再从私聊复制完整原链接，在支持此操作的 AA4C 版本中粘贴。也可以选择用系统浏览器打开。若没有对应入口，请等待兼容版本。不要转发给客服。"],
+["链接看起来不完整怎么办？","确认原消息里 # 后还有内容。缺失时请重新索取。一次性取件还需要对方在线，网页没有文件副本。"],
+["同一 Wi-Fi 上能发，出门就失败？","检查双方是否在线、地址是否可达和中转站状态。拥有 IPv6 地址也需要实际路径可达。请勿为了测试把全部端口开放到公网。"],
+["为什么扫码页不能在手机上访问？","网页由电脑临时提供。预览版默认监听可能只有本机可用。扫码 HTTP 和 AA4C 设备间加密传输的保护范围不同。"],
+["iPhone 可以后台收文件吗？","此预览版未提供公开签名包。真机联调先保持应用在前台，完成后到接收端核对文件。后台持续接收尚未验收。"],
+["Agent 能看到命令，为什么不能执行？","本机目录、会话工具和实际授权是三件事。先查引擎是否运行，再查文件根、允许的目标和字节预算。被拒绝就停止，请本人检查范围。"],
+["发出后可以关机吗？","先在接收设备核对结果。排队中的任务和未领取的一次性文件都需要发送端可用，不应依赖预览版在重启后自动恢复。"]
+] %}<details><summary>{{pair[0]}}</summary><p>{{pair[1]}}</p></details>{% endfor %}
+{{ <line url="/privacy/" label="反馈前先了解隐私边界" /> }}
+{% else %}
+{% for t in tasks.tasks %}{% if t.guide==here %}
+<p class="lead">{{t.intro}}</p><p class="notice"><b>当前限制</b> &nbsp; {{t.limitation}}</p>
+{{page.content | safe}}
+<h2>怎样确认结果？</h2><p>{{t.success_check}}</p>
+<h2>人和 Agent 如何配合</h2>
+<p><strong>你来决定</strong> &nbsp; {{t.person}}</p>
+<p><strong>Agent 可协助</strong> &nbsp; {{t.agent}}</p>
+<div class="boundary">{{ <icon id="lock" size={19} /> }}<b>{{t.human}}</b></div>
+<div class="links">{% for cmd in t.commands %}<a href="/agents/commands/#{{cmd}}">{{cmd}} ↗</a>{% endfor %}</div>
+<p>命令名用于查阅定义，实际可用性取决于本机工具与会话授权。</p>
+<div class="buttons">{{ <line url="/docs/faq/" label="遇到问题" /> }}{{ <line url="/agents/" label="Agent 接入" /> }}</div>
+{% endif %}{% endfor %}
+{% endif %}</article></div>
+{% endblock content %}

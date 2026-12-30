@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap docbox">
+<aside><p class="eyebrow">AA4C / {{release.tag}}</p>
+<nav aria-label="产品说明">{% for item in [["/security/","安全架构"],["/privacy/","隐私说明"],["/changelog/","更新记录"]] %}<a href="{{item[0] | safe}}"{% if here==item[0] %} aria-current="page"{% endif %}>{{item[1]}}</a>{% endfor %}</nav></aside>
+<article class="prose"><h1>{{page.title}}</h1>
+{% if here=="/security/" %}
+<p class="lead">从发出到接收，先看两端是谁，再看走哪条路。以下是设计边界，当前开发者预览版仍在验证中。</p>
+<div class="boundary">{{ <icon id="lock" /> }}AA4C 设备间传输优先加密直连。官网只提供说明与下载入口。</div>
+<h2>两台设备怎样连接？</h2><p>双方需要核对身份。可直连时优先直连，不能直连时可用已配置的自建中转站转发密文。中转站仍能观察连接地址、时序和流量大小。没有可用路径时传输可能失败。</p>
+<h2>哪些入口保护不同？</h2><p>局域网扫码页来自用户设备，普通 HTTP 可能被网络中的其他人读取。系统分享由系统接管，提交成功也需要向对方核实结果。敏感文件请等待双方设备的加密路径通过验证。</p>
+<h2>哪些决定必须本人做？</h2><p>添加联系人、设备加入与吊销、导出恢复材料、安装插件和发布服务都涉及信任。不要把恢复码或邀请链接交给 Agent。<a href="/agents/commands/">命令手册</a>还会标出需要本人参与的普通操作。</p>
+<h2>报告安全问题</h2><p>请私下联系 <a href="mailto:dev@aa4c.com">dev@aa4c.com</a>。附版本、平台、影响与最小复现步骤。请去掉个人文件、密钥、恢复码、完整链接及日志中的身份信息。</p>
+{{ <line url={"https://github.com/AA4C-ORG/AA4C/blob/" ~ channel.commit ~ "/book/src/security.md"} label="阅读主仓安全设计" external={true} /> }}
+{% elif here=="/privacy/" %}
+<p class="lead">用 AA4C 时，访问官网、下载程序和传文件会涉及不同的设备与服务。这里分别说明。</p>
+<h2>访问网页</h2><p>这份静态站点不设置跟踪 Cookie，不接入分析脚本、外部字体或广告。命令筛选在页面内完成。打开网站时，网络与托管服务仍会处理 IP、请求路径和浏览器发来的请求头。</p>
+<h2>打开邀请或取件链接</h2><p>浏览器发起常规 HTTP 请求时不会附带 # 后的片段。两个指引页不运行脚本，也不解析链接。完整链接仍可能留在聊天记录、浏览器历史、截图或剪贴板里，请像保护口令一样保护它。</p>
+<h2>下载和联系支持</h2><p>下载链接指向 GitHub，打开后适用对方的服务和隐私规则。主动发邮件时，收件人和邮件服务会处理你的地址及内容。发送前请删去凭证与个人资料。</p>
+<h2>传输、共享与 Agent</h2><p>官网没有上传表单，不中转或保存你的文件。应用在本地维护设备状态，发送会把数据交给选定的接收方。中转站可观察连接元数据。若使用外部 AI 服务，工具返回的文件名等信息可能进入该服务，请先限制范围。</p>
+<h2>有疑问？</h2><p>请联系 <a href="mailto:support@aa4c.com">support@aa4c.com</a>。安全问题请走<a href="/security/">私下报告渠道</a>。</p>
+{% else %}
+<p class="lead">开发者预览通道。以下内容按已发布的安装包整理，功能在开发分支上的变化会在相应版本发布后更新。</p>
+<h2>{{release.tag}} &nbsp; · &nbsp; {{release.published | date(format="%Y 年 %m 月 %d 日")}}</h2>
+<p>macOS Apple Silicon、Windows x86_64 与 Linux x86_64 三个压缩包均含桌面版和无界面版。可查询内置命令，了解传输、空间与中转等能力。</p>
+<div class="buttons">{{ <act url="/download/" text="下载和校验" icon="down" style="primary" /> }}{{ <act url={release.url} text="原始发布页" icon="ext" /> }}</div>
+<h2>仍在联调</h2><ul><li>新设备加入、持久化、跨网连接和附近发现。</li><li>默认中转站启动、网页扫码的网络可达性和队列重启恢复。</li><li>常驻引擎与 MCP 共用目录、手机签名包和系统链接接管。</li></ul>
+<p class="notice">使用测试文件，先保留原件。重要数据请另做独立备份。</p>
+<h2>早期版本</h2><p><a href="https://github.com/AA4C-ORG/AA4C/releases/tag/v0.0.2" rel="noopener noreferrer">v0.0.2 ↗</a> &nbsp; · &nbsp; <a href="https://github.com/AA4C-ORG/AA4C/releases/tag/v0.0.1" rel="noopener noreferrer">v0.0.1 ↗</a></p>
+{{ <line url={"https://github.com/AA4C-ORG/AA4C/blob/" ~ channel.commit ~ "/CHANGELOG.md"} label="完整变更历史" external={true} /> }}
+{% endif %}</article></div>
+{% endblock content %}

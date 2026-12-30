@@ -1,0 +1,70 @@
+<svg width="820" height="530" viewBox="0 0 820 530" xmlns="http://www.w3.org/2000/svg">
+  <title>终端与权限确认</title>
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#c3cbcc"/><stop offset=".28" stop-color="#f6f9f9"/><stop offset=".56" stop-color="#c2ccce"/><stop offset=".82" stop-color="#ecf0f1"/><stop offset="1" stop-color="#adb8bc"/>
+    </linearGradient>
+    <linearGradient id="frame" x2=".92" y2=".9">
+      <stop stop-color="#fefefe"/><stop offset=".35" stop-color="#d5dedf"/><stop offset=".75" stop-color="#fff"/><stop offset="1" stop-color="#d1dbde"/>
+    </linearGradient>
+    <linearGradient id="face" x2=".62" y2="1">
+      <stop stop-color="#fff"/><stop offset=".45" stop-color="#f7fafb"/><stop offset="1" stop-color="#e5eced"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#79898d"/><stop offset=".19" stop-color="#b9c3c8"/><stop offset=".238" stop-color="#e8eef0"/><stop offset=".266" stop-color="#a2afb3"/><stop offset=".75" stop-color="#c2cccf"/><stop offset="1" stop-color="#879599"/>
+    </linearGradient>
+    <linearGradient id="ink" x2="1" y2=".85">
+      <stop stop-color="#314646"/><stop offset=".6" stop-color="#1c2b2d"/><stop offset="1" stop-color="#101b1e"/>
+    </linearGradient>
+    <linearGradient id="jade" x1=".19" y1="0" x2=".8" y2="1">
+      <stop stop-color="#50dfbe"/><stop offset=".5" stop-color="#10b493"/><stop offset="1" stop-color="#008370"/>
+    </linearGradient>
+    <linearGradient id="fold" x2=".2" y2="1">
+      <stop stop-color="#b4f4e4"/><stop offset=".5" stop-color="#50d8b7"/><stop offset="1" stop-color="#11a088"/>
+    </linearGradient>
+    <linearGradient id="key" x2="0" y2="1">
+      <stop stop-color="#f7fafa"/><stop offset="1" stop-color="#d5dddf"/>
+    </linearGradient>
+    <filter id="shadow" x="-100%" y="-300%" width="300%" height="750%"><feGaussianBlur stdDeviation="15"/></filter>
+    <filter id="raise" x="-90%" y="-90%" width="280%" height="310%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#034e40" flood-opacity=".18"/></filter>
+    <pattern id="keys" patternUnits="userSpaceOnUse" width="21" height="8.5"><rect x=".5" y=".5" width="18" height="6.6" rx="1.6" fill="url(#key)" stroke="#aab6b9" stroke-width=".55"/></pattern>
+  </defs>
+  <g fill="#405e5c" filter="url(#shadow)">
+    <ellipse cx="300" cy="430" rx="204" ry="19" transform="rotate(-5 300 430)" opacity=".23"/>
+    <ellipse cx="672" cy="438" rx="88" ry="14" opacity=".25"/>
+  </g>
+  <!-- Portable computer -->
+  <g transform="matrix(1 -.188 .112 1 47 160)">
+    <rect x="-5" y="1" width="349" height="226" rx="17" fill="url(#rim)"/>
+    <rect width="345" height="226" rx="16" fill="url(#frame)" stroke="#a8b5b9"/>
+    <rect x="6" y="6" width="333" height="212" rx="11" fill="#c4cece"/>
+    <rect x="7" y="7" width="331" height="211" rx="10" fill="url(#ink)"/>
+    <circle cx="172" cy="12" r="1.6" fill="#95a2a4"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="10">
+      <path d="m114 81 32 30-32 30" stroke="#e0fff8"/>
+      <path d="M166 144h53" stroke="#58e6c2"/>
+    </g>
+  </g>
+  <path d="m72 384 346-65 112 60v7q0 8-11 10l-320 60q-11 2-21-3L78 398q-6-4-6-14" fill="url(#rim)" stroke="#97a6a9" stroke-width=".7"/>
+  <g transform="matrix(1 -.188 1.52 .84 72 383)">
+    <rect width="345" height="76" rx="7" fill="url(#frame)" stroke="#f5fafa" stroke-width="1.4"/>
+    <rect x="20" y="5" width="305" height="40" rx="4" fill="url(#metal)"/>
+    <rect x="25" y="8" width="294" height="34" rx="2" fill="url(#keys)"/>
+    <rect x="119" y="49" width="108" height="22" rx="3" fill="#e4eaeb" stroke="#c1cbcd" stroke-width=".8"/>
+  </g>
+  <path d="m327 421 63-12-3 5-54 10q-4 0-6-3" fill="#899a9f"/>
+  <!-- Receiving end -->
+  <g transform="translate(566 146) rotate(7 114 130)" filter="url(#raise)">
+    <path d="M112 4q8-4 16 0c28 17 64 31 94 36q13 2 13 16v54q0 97-107 155-8 5-16 0Q7 210 7 110V56q0-14 14-16c33-6 69-21 91-36Z" fill="url(#metal)" stroke="#adbcbc"/>
+    <path d="M103 4q8-4 16 0c28 17 64 31 94 36q13 2 13 16v54q0 97-107 155-8 5-16 0Q0 210 0 110V56q0-14 14-16c33-6 67-21 89-36Z" fill="url(#face)" stroke="#b6c5c5"/>
+    <path d="M111 23q45 25 94 34v54q0 81-94 134-91-53-91-134V57q52-13 91-34Z" fill="url(#jade)" stroke="#effffa" stroke-width="3"/>
+    <path d="m70 128 28 27 56-61" stroke="white" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <!-- A single route and a folded sheet -->
+  <path d="M301 207Q493 0 607 174" fill="none" stroke="#16b99c" stroke-width="3.7" stroke-dasharray="6 11" stroke-linecap="round"/>
+  <g transform="translate(455 41) rotate(13 40 48)" filter="url(#raise)">
+    <path d="M0 13Q0 0 13 0h40l27 27v59q0 13-13 13H13Q0 99 0 86Z" stroke="#0a9e87" stroke-width="1" fill="url(#jade)"/>
+    <path d="M53 0v17q0 10 10 10h17Z" fill="#cefcef"/>
+    <path d="M20 51h39M20 65h25" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>

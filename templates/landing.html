@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+{% set share=here=="/s/" %}
+<article class="safearea">
+<svg width="55" height="55" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" aria-hidden="true">
+{% if share %}<path class="tint" d="m5 14 19-9 19 9v20l-19 9-19-9z"/><path d="m5 14 19 9 19-9M24 23v20M14 10l19 9v8"/>
+{% else %}<rect x="4" y="10" width="40" height="29" rx="5" class="tint"/><path d="m6 12 18 14 18-14"/>{% endif %}</svg>
+<h1>{% if share %}用 AA4C 取回文件{% else %}在 AA4C 中查看邀请{% endif %}</h1>
+{% if share %}<p class="notice"><b>请让发送方保持在线。</b>文件保存在对方的设备上，aa4c.com 没有保存文件。安装后请重新打开原链接。</p>{% else %}<p class="notice"><b>请先核实邀请人。</b> 打开网页不会添加联系人。只有确认对方身份后，才在应用中决定是否接受。</p>{% endif %}
+<ol>
+<li><b>已安装 AA4C</b><p>从原消息复制完整链接，打开 AA4C 桌面版，在「设置」页的链接输入框粘贴（请保留 # 后的全部内容）。</p></li>
+<li><b>在微信或 QQ 里</b><p>点右上角菜单，选择在系统浏览器打开。仍未唤起时，回到原消息复制链接。</p></li>
+<li><b>还没有合适的版本</b><p>先保留原消息。当前提供桌面预览包，移动端和链接接管仍在联调。</p></li>
+</ol>
+<a class="btn primary" href="/download/" target="_blank" rel="noreferrer noopener">查看可用版本 {{ <icon id="ext" size={16} /> }}</a>
+<p class="privacyline">缺少 # 后的内容或已过期，请向对方重新索取。<br>不要把完整链接发给客服、Agent 或其他人。</p>
+</article>{% endblock content %}

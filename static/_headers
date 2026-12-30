@@ -1,0 +1,34 @@
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Robots-Tag: noindex, nofollow
+
+/assets/*
+  Cache-Control: public, max-age=3600
+
+/agents/index.json
+  Cache-Control: public, max-age=300
+
+/releases/*
+  Cache-Control: public, max-age=300
+
+/i
+  Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'; script-src 'none'
+  Cache-Control: no-store
+
+/i/*
+  Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'; script-src 'none'
+  Cache-Control: no-store
+
+/s
+  Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'; script-src 'none'
+  Cache-Control: no-store
+
+/s/*
+  Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'; script-src 'none'
+  Cache-Control: no-store

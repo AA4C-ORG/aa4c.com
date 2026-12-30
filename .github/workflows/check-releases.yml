@@ -1,0 +1,22 @@
+name: check-releases
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-upstream-releases:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify local manifest against public AA4C-ORG/AA4C Releases (read-only)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/sync_releases.py --check-upstream --summary-file "$GITHUB_STEP_SUMMARY"

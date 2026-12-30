@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+{% set docs=here=="/docs/" %}
+<div class="wrap block">
+<p class="eyebrow">AA4C / {% if docs %}GUIDES{% else %}USE CASES{% endif %}</p>
+<h1>{% if docs %}使用指南{% else %}从你要做的事开始{% endif %}</h1>
+<p class="lead">{% if docs %}从安装验证到 Agent 接入。指南按 {{release.tag}} 编写，联调中的功能会注明条件和限制。{% else %}换一台接收设备，连接条件和授权范围也会变。先选场景，再看具体做法。{% endif %}</p>
+{% if docs %}<div class="entry"><div><p class="kicker">第一次使用</p><h2>拿一份小文件试一试</h2><p>选对安装包，核对设备，看看结果。</p></div>{{ <act url="/docs/quick-start/" text="快速上手" style="primary" /> }}</div>{% endif %}
+<div class="sectionTitle"><h2>{% if docs %}按任务找指南{% else %}六种使用方式{% endif %}</h2>{% if docs %}{{ <line url="/docs/faq/" label="常见问题" /> }}{% else %}{{ <line url="/docs/quick-start/" label="快速上手" /> }}{% endif %}</div>
+<div class="usecases{% if docs %} compact{% endif %}">
+{% for t in tasks.tasks %}<a class="usecase" href="{{t.guide | safe}}">
+{% if not docs %}{{ <drawing id={t.id} /> }}{% else %}<em>0{{loop.index}}</em>{% endif %}
+<div><h3>{{t.title}} {{ <icon id="arr" size={19} /> }}</h3><p>{% if docs %}{{t.short}}{% else %}{{t.intro}}{% endif %}</p>{% if not docs %}<small>{{t.limitation}}</small>{% endif %}</div></a>{% endfor %}
+</div>
+<div class="entry quietbox"><div><h3>{% if docs %}正在排查问题？{% else %}想先了解文件经过哪里？{% endif %}</h3><p>{% if docs %}看不到设备、微信打不开、MCP 没有工具。{% else %}直连、中转和浏览器扫码的区别。{% endif %}</p></div>{% if docs %}{{ <line url="/docs/faq/" label="查找解决办法" /> }}{% else %}{{ <line url="/security/" label="了解安全架构" /> }}{% endif %}</div>
+</div>{% endblock content %}

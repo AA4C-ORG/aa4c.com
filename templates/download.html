@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap block">
+<a href="/changelog/" class="version"><span class="flag"></span><strong>{{release.tag}}</strong> 开发者预览版 {{ <icon id="arr" size={16} /> }}</a>
+<div class="sectionTitle"><h1>下载 AA4C</h1>{{ <line url={release.url} label="GitHub Releases" external={true} /> }}</div>
+<p class="lead">每个压缩包都含桌面应用和命令行程序。先选系统和处理器，再核对下载文件。建议用非敏感的测试文件试用。</p>
+<div class="packages">{% for pkg in release.packages %}<section>
+{{ <icon id={pkg.icon} size={37} /> }}
+<h2>{{pkg.os}}</h2><p>{{pkg.arch}} &nbsp; · &nbsp; {{pkg.mib}} MiB</p>
+<a class="btn primary" href="{{pkg.url | safe}}" rel="noopener noreferrer">{{ <icon id="down" /> }}下载 .{{pkg.filetype}}</a>
+<details><summary>校验 SHA-256</summary>
+<p>在压缩包所在目录运行，逐位核对结果。</p>{{ <cmd s={pkg.verify} /> }}
+<code class="digest">{{pkg.sha256}}</code>
+{{ <line url={pkg.checkurl} label="下载 .sha256 文件" external={true} /> }}</details>
+</section>{% endfor %}</div>
+<div class="notice">摘要不同请停止安装，重新从发布页获取文件。摘要可帮助发现下载错误，无法替代签名。遇到系统安全拦截，请保留提示并等待受支持的安装方式。</div>
+<div class="install"><h2>下载之后</h2><div class="steps">
+<section><b>01 &nbsp; 校验再解压</b><p>展开对应平台的校验说明。核对成功后再解压到新文件夹。</p></section>
+<section><b>02 &nbsp; 选择入口</b><p>有界面用 aa4c-desktop。命令行用 aa4c。Windows 程序带 .exe 后缀。</p></section>
+<section><b>03 &nbsp; 小文件试传</b><p>先读当前版本限制，确认对方设备，再发送测试文件。</p>{{ <line url="/docs/quick-start/" label="第一次使用" /> }}</section>
+</div></div>
+<div class="twocol ruled more"><div><p class="eyebrow">其他平台</p><h2>没有你的设备？</h2><p>请只使用与系统和处理器匹配的包。下载文件由 GitHub 提供。</p></div>
+<div><details open><summary>Android 与 iOS</summary><p>本版没有签名 APK 或公开 TestFlight 入口。移动端仍在联调。<a href="{{channel.source | safe}}/apps" rel="noopener noreferrer">查看移动端源码 ↗</a></p></details>
+<details><summary>NAS 与自建中转站</summary><p>无界面版包含中转能力。当前默认启动和网络可达性仍有已知限制，暂不推荐对公网部署。<a href="/docs/contacts-and-relay/">了解连接条件 →</a></p></details>
+<details><summary>从源码构建</summary><p>在 <a href="{{channel.source | safe}}" rel="noopener noreferrer">对应标签的源码 ↗</a> 根目录，用项目指定工具链构建桌面版和 CLI。</p>{{ <cmd s="cargo build --locked --release -p aa4c -p aa4c-desktop" /> }}</details></div></div>
+</div>{% endblock content %}

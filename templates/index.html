@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap">
+<section class="hero">
+<div class="heroWord">
+<a class="version" href="/changelog/"><span class="flag"></span><strong>{{release.tag}}</strong><span>开发者预览版</span>{{ <icon id="arr" size={15} /> }}</a>
+<h1>文件直传<br>设备互联<span>。</span></h1>
+<p><span>把文件发给身边的人，也能传到远方的设备。</span>用 AA4C 自己发，或授权 Agent 帮你发。</p>
+<div class="buttons">{{ <act url="/download/" text="下载 AA4C" icon="down" style="primary" /> }}{{ <act url="/agents/" text="接入 Agent" icon="term" /> }}</div>
+<div class="meta"><span>开源</span><i></i><span>无需账号</span><i></i><span>优先点对点直连</span></div>
+</div>
+<figure class="print"><img width="820" height="530" fetchpriority="high" src="/assets/direct.svg" alt="一份文件从电脑的文件夹传到另一台设备。"></figure></section>
+<section class="scenes" id="start"><div class="sectionTitle"><h2>你想做什么？</h2>{{ <line url="/features/" label="所有使用场景" /> }}</div>
+<div class="four">
+{% for t in tasks.tasks[:4] %}<a class="scene" href="{{ t.guide | safe }}">{{ <drawing id={t.id} /> }}<div><h3>{{t.title}}</h3>{{ <icon id="arr" size={18} /> }}</div><p>{{t.short}}</p></a>{% endfor %}
+</div></section>
+</div>
+<section class="route"><div class="wrap twocol">
+<div><p class="kicker">连接原理</p><h2>一份文件，<br>会经过哪里？</h2>
+<p>两台设备优先直接连接。直连不通时，可经你选择的自建中转站转发密文。AA4C 不提供公共中转站。</p>
+{{ <line url="/security/" label="查看安全架构" /> }}</div>
+<div class="paths">
+<div class="routepath"><div class="end">{{ <icon id="laptop" size={35} /> }}发送设备</div><div class="road"><b>优先直连</b><div></div>设备间加密</div><div class="end">{{ <icon id="phone" size={35} /> }}接收设备</div></div>
+<details><summary>无法直连时会怎样？</summary><p>如果已配置可用的中转站，文件仍在两台设备之间加密传输。没有可用路径时会连接失败，官网不代收文件。</p></details>
+<details><summary>对方没有安装 AA4C 呢？</summary><p>同一网络可考虑临时扫码页，它使用本地 HTTP。跨网取件需要安装 AA4C。预览版扫码和跨网连接仍在联调。</p></details>
+</div></div></section>
+<section class="wrap studioCall"><img width="820" height="530" loading="lazy" src="/assets/approval.svg" alt="执行任务前，先核对权限。"><div><p class="kicker">AGENT</p><h2>“帮我把报告发到电脑上。”</h2><p>Agent 先查看设备和授权，只处理你指定的文件。遇到重名设备，它应该停下来，等你选定收件人。</p>{{ <line url="/agents/" label="了解 Agent 如何工作" /> }}</div></section>
+<section class="wrap statusbar"><div><h3>从开发者预览版开始</h3><p>已发布三种桌面平台的预览包。移动端、跨网和中转站仍在联调，建议先用测试文件。</p></div>{{ <line url="/changelog/" label="查看版本与限制" /> }}</section>
+{% endblock content %}

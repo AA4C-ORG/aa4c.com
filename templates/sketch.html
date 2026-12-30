@@ -1,0 +1,17 @@
+{% component drawing(id) %}
+<svg class="drawing" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+{% if id=="nearby" %}
+<rect x="3" y="7" width="27" height="23" rx="4"/><path d="M10 36h12m-5-6v6"/>
+<rect x="25" y="15" width="15" height="24" rx="3" class="tint"/><path d="M31 35h3"/>
+{% elif id=="my-devices" %}
+<rect x="6" y="8" width="32" height="24" rx="4" class="tint"/><path d="M2 34h40l-4 4H6z" class="paper"/><path d="M14 21h16l-5-5m5 5-5 5"/>
+{% elif id=="contacts-and-relay" %}
+<path d="M4 20 19 7a4 4 0 0 1 6 0l15 13"/><path d="M8 17v18a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3V17"/>
+<path d="M22 31c-3-2-9-6-7-10 1-3 5-3 7 0 2-3 6-3 7 0 2 4-4 8-7 10Z" class="tint"/>
+{% elif id=="spaces" %}
+<path d="M9 38H7q-4 0-4-4V14"/><rect x="9" y="6" width="32" height="27" rx="4"/>
+<circle cx="19" cy="15" r="3" class="tint"/><path d="m10 30 8-7 5 4 9-10 9 9"/>
+{% elif id=="remote-access" %}
+<rect x="3" y="6" width="38" height="26" rx="4"/><path d="M15 38h14m-7-6v6M13 19h18m-6-6 6 6-6 6"/>
+{% else %}<rect x="3" y="7" width="38" height="30" rx="5" class="tint"/><path d="m11 16 6 6-6 6m12 0h9"/>{% endif %}
+</svg>{% endcomponent %}
