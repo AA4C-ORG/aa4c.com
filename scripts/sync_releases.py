@@ -98,7 +98,19 @@ def check_upstream(repo_root: Path, summary_file: str | None) -> int:
         raw = http_get_bytes(RELEASES_API)
         releases = json.loads(raw.decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        print(f"warning: upstream GitHub API unavailable ({exc}); keeping verified local manifest {local_tag}", file=sys.stderr)
+        warn_lines = [
+            "## AA4C 上游发布核对报告（本次未核实）",
+            "",
+            f"- 官网当前预览通道：`{local_tag}`（commit `{local_release['commit'][:12]}`）",
+            "- 核对状态：**本次未核实**（上游 GitHub API 暂不可用，可能触发限流或网络异常）",
+            f"- 错误详情：`{exc}`",
+            "- 处理策略：继续保留上次已验证的本地发布清单，不自动改写或发布。",
+        ]
+        emit_summary(warn_lines, summary_file)
+        print(
+            f"warning: upstream GitHub API unavailable ({exc}); marked unverified and kept local manifest {local_tag}",
+            file=sys.stderr,
+        )
         return 0
 
     published = [r for r in releases if not r.get("draft", False)]
