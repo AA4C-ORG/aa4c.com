@@ -1,0 +1,52 @@
+{
+  "preview": true,
+  "published": "2026-12-30T15:32:04Z",
+  "tag": "v0.0.5",
+  "url": "https://github.com/AA4C-ORG/AA4C/releases/tag/v0.0.5",
+  "commit": "9b82d76b510a31a4c6079aac86fa42f5d797bc5d",
+  "schema_version": 1,
+  "packages": [
+    {
+      "digest": "sha256:35a0b5b1ef0f3857b679e4628d2a3f1048c3436cd993de94607fab3be095fb33",
+      "name": "aa4c-v0.0.5-aarch64-apple-darwin.tar.gz",
+      "size": 12004271,
+      "url": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.5/aa4c-v0.0.5-aarch64-apple-darwin.tar.gz",
+      "os": "macOS",
+      "arch": "Apple Silicon",
+      "icon": "apple",
+      "mib": "11.4",
+      "filetype": "tar.gz",
+      "sha256": "35a0b5b1ef0f3857b679e4628d2a3f1048c3436cd993de94607fab3be095fb33",
+      "checkurl": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.5/aa4c-v0.0.5-aarch64-apple-darwin.tar.gz.sha256",
+      "verify": "shasum -a 256 aa4c-v0.0.5-aarch64-apple-darwin.tar.gz"
+    },
+    {
+      "digest": "sha256:58a965c5791c00ef737d4e6d610fe5041c7f06f567bbc1b29ba1f456a8840816",
+      "name": "aa4c-v0.0.5-x86_64-pc-windows-msvc.zip",
+      "size": 12079761,
+      "url": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.5/aa4c-v0.0.5-x86_64-pc-windows-msvc.zip",
+      "os": "Windows",
+      "arch": "x86_64",
+      "icon": "windows",
+      "mib": "11.5",
+      "filetype": "zip",
+      "sha256": "58a965c5791c00ef737d4e6d610fe5041c7f06f567bbc1b29ba1f456a8840816",
+      "checkurl": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.5/aa4c-v0.0.5-x86_64-pc-windows-msvc.zip.sha256",
+      "verify": "Get-FileHash -Algorithm SHA256 .\\aa4c-v0.0.5-x86_64-pc-windows-msvc.zip"
+    },
+    {
+      "digest": "sha256:d1a2190c6581a8d4ae65173ef8fd00bc919830e48faabfa24e9a0f814ca3f5af",
+      "name": "aa4c-v0.0.5-x86_64-unknown-linux-gnu.tar.gz",
+      "size": 15915244,
+      "url": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.5/aa4c-v0.0.5-x86_64-unknown-linux-gnu.tar.gz",
+      "os": "Linux",
+      "arch": "x86_64",
+      "icon": "linux",
+      "mib": "15.2",
+      "filetype": "tar.gz",
+      "sha256": "d1a2190c6581a8d4ae65173ef8fd00bc919830e48faabfa24e9a0f814ca3f5af",
+      "checkurl": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.5/aa4c-v0.0.5-x86_64-unknown-linux-gnu.tar.gz.sha256",
+      "verify": "sha256sum aa4c-v0.0.5-x86_64-unknown-linux-gnu.tar.gz"
+    }
+  ]
+}

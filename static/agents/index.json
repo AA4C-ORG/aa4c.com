@@ -6,14 +6,14 @@
   "snapshot_date": "2026-12-30",
   "stable": null,
   "preview": {
-    "version": "v0.0.4",
-    "commit": "d3d2fdfe3d6bec1ab68b9c7262967049296e63dd",
-    "artifacts": "/releases/v0.0.4.json",
-    "registry": "/agents/v0.0.4/commands.json",
-    "tasks": "/agents/v0.0.4/tasks.json",
+    "version": "v0.0.5",
+    "commit": "9b82d76b510a31a4c6079aac86fa42f5d797bc5d",
+    "artifacts": "/releases/v0.0.5.json",
+    "registry": "/agents/v0.0.5/commands.json",
+    "tasks": "/agents/v0.0.5/tasks.json",
     "command_count": 73,
-    "source": "https://github.com/AA4C-ORG/AA4C/tree/d3d2fdfe3d6bec1ab68b9c7262967049296e63dd",
-    "skill": "https://github.com/AA4C-ORG/AA4C/blob/d3d2fdfe3d6bec1ab68b9c7262967049296e63dd/skills/aa4c/SKILL.md"
+    "source": "https://github.com/AA4C-ORG/AA4C/tree/9b82d76b510a31a4c6079aac86fa42f5d797bc5d",
+    "skill": "https://github.com/AA4C-ORG/AA4C/blob/9b82d76b510a31a4c6079aac86fa42f5d797bc5d/skills/aa4c/SKILL.md"
   },
   "entrypoints": {
     "human": "/docs/",

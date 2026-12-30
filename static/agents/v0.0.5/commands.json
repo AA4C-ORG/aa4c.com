@@ -1,0 +1,2450 @@
+[
+  {
+    "id": "config.get",
+    "summary": "Read the current non-trust configuration.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "config.set",
+    "summary": "Update one non-trust configuration key atomically.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "value": {}
+      },
+      "required": [
+        "key",
+        "value"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "local_write"
+    ],
+    "path_access": "write",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "contacts.invite.accept",
+    "summary": "Accept a remote contact invite link over direct or relayed connection (human only).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "link": {
+          "type": "string"
+        },
+        "remark": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "link"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "added",
+        "person_fingerprint",
+        "safety_code"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "network",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": false
+  },
+  {
+    "id": "contacts.invite.approve",
+    "summary": "Approve or reject an incoming contact invite request after verifying name and safety code (human only).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "approval_id": {
+          "type": "string"
+        },
+        "approve": {
+          "type": "boolean"
+        },
+        "remark": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "approval_id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "approval_id",
+        "approved"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write",
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": false
+  },
+  {
+    "id": "contacts.invite.create",
+    "summary": "Create a one-time remote contact invite link (https://aa4c.com/i/#..., human only).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "include_direct_addr": {
+          "type": "boolean"
+        },
+        "ttl_secs": {
+          "minimum": 60,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "id",
+        "link",
+        "expires_at"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write",
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": false
+  },
+  {
+    "id": "contacts.invite.list",
+    "summary": "List contact invite links without exposing secret tokens.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "invites"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "contacts.invite.pending",
+    "summary": "List incoming contact invite requests awaiting inviter confirmation with safety codes.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "requests"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "contacts.invite.preview",
+    "summary": "Preview a contact invite link offline (inviter name, fingerprint, safety code) without redeeming it.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "link": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "link"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "inviter_name",
+        "inviter_fingerprint",
+        "safety_code"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "contacts.invite.revoke",
+    "summary": "Revoke an unused contact invite link (human only).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "revoked"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": true
+  },
+  {
+    "id": "contacts.list",
+    "summary": "List contacts and their trust settings.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "contacts"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "contacts.remove",
+    "summary": "Remove a contact and erase its discovery secret (human only).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "contact": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contact"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "removed"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": true
+  },
+  {
+    "id": "contacts.rename",
+    "summary": "Rename a contact's display remark.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "contact": {
+          "type": "string"
+        },
+        "remark": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contact",
+        "remark"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "person_fingerprint",
+        "remark"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "contacts.settings.set",
+    "summary": "Update contact auto-accept and social relay permissions (human only).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_social_relay": {
+          "type": "boolean"
+        },
+        "auto_accept": {
+          "type": "boolean"
+        },
+        "contact": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contact"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "person_fingerprint",
+        "auto_accept",
+        "allow_social_relay"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": true
+  },
+  {
+    "id": "devices.join.accept",
+    "summary": "Approve a new device joining as one of my standard devices (primary device & human only).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "addr": {
+          "type": "string"
+        },
+        "device_pubkey": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_pubkey",
+        "name",
+        "platform"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "person",
+        "epoch_chain",
+        "device_cert"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": false
+  },
+  {
+    "id": "devices.list",
+    "summary": "List my devices, their roles, addresses and revocation status.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "devices"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "devices.revoke",
+    "summary": "Revoke one of my devices.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "device": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "recovery_code": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "device"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write",
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": true
+  },
+  {
+    "id": "devices.run",
+    "summary": "Execute a read or act command on another one of my devices.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "device": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "device",
+        "command"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "device",
+        "result"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": false
+  },
+  {
+    "id": "folders.browse",
+    "summary": "浏览共享文件夹的元数据索引与 30 天回收站（按需模式未下载文件也可直接浏览）。",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "folder_id": {
+          "type": "string"
+        },
+        "include_deleted": {
+          "type": "boolean"
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "space_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "space_id",
+        "folder_id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "folders.camera_upload.set",
+    "summary": "配置共享文件夹的相机相册自动上传目录并立即触发增量上传。",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "folder_id": {
+          "type": "string"
+        },
+        "source_dir": {
+          "type": "string"
+        },
+        "space_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "space_id",
+        "folder_id",
+        "enabled"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "local_write",
+      "network"
+    ],
+    "path_access": "read",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "folders.create",
+    "summary": "在共享空间中创建共享文件夹，或调整本机副本模式（full 完整副本 / on_demand 按需取回）。",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "folder_id": {
+          "type": "string"
+        },
+        "local_path": {
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "space_id": {
+          "type": "string"
+        },
+        "sync_mode": {
+          "enum": [
+            "full",
+            "on_demand"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "space_id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "local_write"
+    ],
+    "path_access": "write",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "folders.fetch",
+    "summary": "从持有完整副本的在线设备（如家里常开 NAS）按需取回共享文件夹中的指定文件。",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "folder_id": {
+          "type": "string"
+        },
+        "preferred_device": {
+          "type": "string"
+        },
+        "rel_path": {
+          "type": "string"
+        },
+        "space_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "space_id",
+        "folder_id",
+        "rel_path"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "folders.list",
+    "summary": "列出已加入空间中的共享文件夹、副本模式与回收站统计。",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "space_id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "folders.sync",
+    "summary": "扫描本机目录与相册备份，并与在线成员及常开设备同步共享文件夹索引与内容。",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "folder_id": {
+          "type": "string"
+        },
+        "peer_addr": {
+          "type": "string"
+        },
+        "peer_device": {
+          "type": "string"
+        },
+        "space_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "space_id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "inbox.accept",
+    "summary": "Accept a pending transfer from one of my devices or a contact.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "transfer": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "transfer"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "accepted"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "local_write",
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "inbox.accept_stranger",
+    "summary": "Accept a pending transfer from a nearby stranger (human only).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "transfer": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "transfer"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "accepted"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write",
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": true
+  },
+  {
+    "id": "inbox.list",
+    "summary": "List pending receive requests and completed inbox items.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "pending",
+        "received"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "inbox.reject",
+    "summary": "Reject a pending transfer and start a 10-minute cooldown for that sender.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "transfer": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "transfer"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "rejected"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "me.recovery.export",
+    "summary": "Export the offline recovery code for the identity root (human only).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "go_offline": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "recovery_code",
+        "root_offline"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": false
+  },
+  {
+    "id": "me.show",
+    "summary": "Show my identity fingerprint, device role and primary epoch.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "device_fingerprint": {
+          "type": "string"
+        },
+        "device_name": {
+          "type": "string"
+        },
+        "person_fingerprint": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "person_fingerprint",
+        "device_fingerprint",
+        "device_name",
+        "role"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "nearby.list",
+    "summary": "List nearby people and devices discovered on local IP links.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "peers": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "peers"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "nearby.receive_mode.set",
+    "summary": "Set who can send to this device (contacts_only, everyone up to 10m, or off).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "duration_secs": {
+          "maximum": 600,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "mode": {
+          "enum": [
+            "contacts_only",
+            "everyone",
+            "off"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "mode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": true
+  },
+  {
+    "id": "plugin.install",
+    "summary": "安装经零导入 Wasm 沙箱校验的插件并授予语义目录能力（信任级，仅本人可确认）。",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "grant_inspect_prefix": {
+          "type": "boolean"
+        },
+        "granted_dirs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "wasm_path": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "wasm_path"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": false
+  },
+  {
+    "id": "plugin.list",
+    "summary": "列出已安装的 WebAssembly 沙箱插件、声明命令与授予的语义目录能力。",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "plugin.remove",
+    "summary": "卸载已安装的插件并移除其注册命令（信任级，仅本人可确认）。",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": true
+  },
+  {
+    "id": "proximity.handoff",
+    "summary": "Hand off selected files to the operating system share/proximity sheet (AirDrop, Quick Share, Bluetooth; human_step = true).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "paths": {
+          "items": {},
+          "type": "array"
+        }
+      },
+      "required": [
+        "paths"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "route_id",
+        "status",
+        "delivered_verified"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network"
+    ],
+    "path_access": "read",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": false
+  },
+  {
+    "id": "proximity.routes",
+    "summary": "List available local proximity delivery paths with explicit security semantics.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "routes"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "proximity.send",
+    "summary": "Send files over an explicit proximity route (aa4c_direct or web_drop*; never accepts `auto` or silently downgrades).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "auto_close_after_done": {
+          "type": "boolean"
+        },
+        "paths": {
+          "items": {},
+          "type": "array"
+        },
+        "route_id": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "ttl_secs": {
+          "maximum": 600,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "route_id",
+        "paths"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "route_id"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network",
+      "local_write"
+    ],
+    "path_access": "read",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": false
+  },
+  {
+    "id": "relay.disable",
+    "summary": "Disable this device's relay and close active circuits (human only).",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "enabled"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": true
+  },
+  {
+    "id": "relay.enable",
+    "summary": "Enable this device as a self-hosted UDP relay for my devices (human only).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "max_bandwidth_mbps": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_circuits_total": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "public_addr": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "enabled",
+        "control_addr",
+        "data_addr"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write",
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": true
+  },
+  {
+    "id": "relay.social.set",
+    "summary": "Allow or revoke social relay access for a specific contact or space with separate quota (human only).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "type": "boolean"
+        },
+        "contact": {
+          "type": "string"
+        },
+        "social_max_bandwidth_mbps": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "social_max_circuits": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "space_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "allow"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "allow_social_relay",
+        "disclosure"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": true
+  },
+  {
+    "id": "relay.status",
+    "summary": "Inspect local self-hosted relay status, reachability, limits, and aggregate usage.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "enabled",
+        "reachability_note"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "relay.use",
+    "summary": "Register this device with a self-hosted or social relay for cross-network rendezvous and circuit fallback.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "control_addr": {
+          "type": "string"
+        },
+        "device": {
+          "type": "string"
+        },
+        "is_social": {
+          "type": "boolean"
+        },
+        "person": {
+          "type": "string"
+        },
+        "tcp_fallback_addr": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "device",
+        "control_addr"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "registered",
+        "relay_data_addr"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "send.cancel",
+    "summary": "Cancel an active transfer and clean up unfinished partial files.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "transfer": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "transfer"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "cancelled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "cancelled"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "send.files",
+    "summary": "Send files to one of my devices or a contact.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "paths": {
+          "items": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "root": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "root",
+                  "path"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "type": "array"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "paths",
+        "to"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "transfer": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "transfer"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network"
+    ],
+    "path_access": "read",
+    "long_running": true,
+    "human_step": false,
+    "idempotent": false
+  },
+  {
+    "id": "send.queue",
+    "summary": "Queue files or text for one of my devices or a contact; delivers automatically once the peer opens AA4C.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "paths": {
+          "items": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "root": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "root",
+                  "path"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "maxItems": 1000,
+          "type": "array"
+        },
+        "text": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "to"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "peer_device": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "peer_device"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network"
+    ],
+    "path_access": "read",
+    "long_running": true,
+    "human_step": false,
+    "idempotent": false
+  },
+  {
+    "id": "send.queue.cancel",
+    "summary": "Cancel a queued send that has not yet been delivered.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "queue_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queue_id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "cancelled",
+        "queue_id"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "send.queue.flush",
+    "summary": "Retry delivering waiting queued sends immediately.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "queue_id": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "attempted",
+        "started",
+        "still_waiting"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": false
+  },
+  {
+    "id": "send.queue.list",
+    "summary": "List queued sends waiting for a peer device (such as an iOS device) to come online.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "send.text",
+    "summary": "Send a piece of text to one of my devices or a contact.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "to"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "transfer": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "transfer"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": true,
+    "human_step": false,
+    "idempotent": false
+  },
+  {
+    "id": "services.list",
+    "summary": "List local TCP services published to my other devices and recent audit logs.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "services",
+        "audits"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "services.publish",
+    "summary": "Publish a local TCP service (e.g. SSH or remote desktop) to my other devices (human only).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_lan_ip": {
+          "type": "boolean"
+        },
+        "max_bandwidth_mbps": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_connections": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "target_addr": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "target_addr"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "name",
+        "target_addr"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write",
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": true
+  },
+  {
+    "id": "services.unpublish",
+    "summary": "Unpublish a local TCP service and disconnect active tunnels (human only).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "unpublished",
+        "name"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write",
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": true
+  },
+  {
+    "id": "share.accept",
+    "summary": "Redeem a one-time share link and receive its files/text without creating a contact (human only).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "link": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "link"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "accepted",
+        "transfer_id",
+        "connection_tier"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "network",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": false
+  },
+  {
+    "id": "share.create",
+    "summary": "Create a one-time encrypted share link (https://aa4c.com/s/#...) without cloud storage.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "include_direct_addr": {
+          "type": "boolean"
+        },
+        "paths": {
+          "items": {},
+          "type": "array"
+        },
+        "text": {
+          "type": "string"
+        },
+        "ttl_secs": {
+          "minimum": 60,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "id",
+        "link",
+        "expires_at"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "local_write",
+      "network"
+    ],
+    "path_access": "read",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": false
+  },
+  {
+    "id": "share.list",
+    "summary": "List active, used, and revoked one-time share links (without revealing secret tokens).",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "shares"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "share.preview",
+    "summary": "Preview a one-time share link offline (sender, file count, size) without consuming it.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "link": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "link"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "sender_name",
+        "entries_count",
+        "total_bytes"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "share.revoke",
+    "summary": "Revoke a one-time share link immediately.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "revoked"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "spaces.create",
+    "summary": "创建一个新的共享空间（当前身份作为唯一所有者签发创世成员链）。",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": false
+  },
+  {
+    "id": "spaces.invite.accept",
+    "summary": "确认接受空间邀请并验签成员链入库（信任级，需本人确认）。",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "invite_package": {
+          "type": "object"
+        },
+        "space_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "space_id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": false
+  },
+  {
+    "id": "spaces.leave",
+    "summary": "主动退出指定共享空间并停止后续同步（信任级）。",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "space_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "space_id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": true
+  },
+  {
+    "id": "spaces.list",
+    "summary": "列出已加入的共享空间、成员角色与待接受的空间邀请。",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "spaces.member.add",
+    "summary": "邀请联系人加入共享空间并推进签名成员链（信任级，仅所有者本人可执行）。",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "member": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "editor",
+            "viewer"
+          ],
+          "type": "string"
+        },
+        "space_id": {
+          "type": "string"
+        },
+        "target_addr": {
+          "type": "string"
+        },
+        "target_device": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "space_id",
+        "member"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write",
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": false
+  },
+  {
+    "id": "spaces.member.remove",
+    "summary": "从共享空间移除成员并停止后续同步（信任级，仅所有者本人可执行）。",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "member": {
+          "type": "string"
+        },
+        "space_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "space_id",
+        "member"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": false
+  },
+  {
+    "id": "spaces.member.role",
+    "summary": "修改空间成员角色或显式移交空间所有权（信任级，仅所有者本人可执行）。",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "member": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "owner",
+            "editor",
+            "viewer"
+          ],
+          "type": "string"
+        },
+        "space_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "space_id",
+        "member",
+        "role"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": false
+  },
+  {
+    "id": "status.show",
+    "summary": "Show the local engine status.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "transfers.list",
+    "summary": "List active and finished transfers.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "transfers"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "transfers.show",
+    "summary": "Show the status and progress of one transfer.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "transfer": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "transfer"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "id",
+        "status"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "tunnel.close",
+    "summary": "Close an active local port-forwarding tunnel.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "tunnel": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tunnel"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "closed",
+        "tunnel"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "tunnel.list",
+    "summary": "List active local 127.0.0.1 port-forwarding tunnels.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "tunnels"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "tunnel.open",
+    "summary": "Open a local 127.0.0.1 TCP port forwarding to a service on one of my devices.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "device": {
+          "type": "string"
+        },
+        "local_port": {
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "service": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "device",
+        "service"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "id",
+        "device",
+        "service",
+        "local_addr"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": false
+  },
+  {
+    "id": "webdrop.list",
+    "summary": "List active and finished local Web drop sessions without exposing secret URLs.",
+    "params": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "sessions"
+      ],
+      "type": "object"
+    },
+    "tier": "read",
+    "effects": [
+      "none"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  },
+  {
+    "id": "webdrop.start",
+    "summary": "Start a temporary local pure-HTML Web drop HTTP session (no JS, up to 10m, human only).",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "auto_close_after_done": {
+          "type": "boolean"
+        },
+        "bind_addr": {
+          "type": "string"
+        },
+        "max_upload_bytes": {
+          "minimum": 1024,
+          "type": "integer"
+        },
+        "mode": {
+          "enum": [
+            "send",
+            "receive"
+          ],
+          "type": "string"
+        },
+        "paths": {
+          "items": {},
+          "type": "array"
+        },
+        "ttl_secs": {
+          "maximum": 600,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "session_id",
+        "mode",
+        "url",
+        "expires_at",
+        "security_warning"
+      ],
+      "type": "object"
+    },
+    "tier": "trust",
+    "effects": [
+      "trust",
+      "network",
+      "local_write"
+    ],
+    "path_access": "read",
+    "long_running": false,
+    "human_step": true,
+    "idempotent": false
+  },
+  {
+    "id": "webdrop.stop",
+    "summary": "Stop a local Web drop session immediately and discard unaccepted staged uploads.",
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "required": [
+        "stopped"
+      ],
+      "type": "object"
+    },
+    "tier": "act",
+    "effects": [
+      "network",
+      "local_write"
+    ],
+    "path_access": "none",
+    "long_running": false,
+    "human_step": false,
+    "idempotent": true
+  }
+]
