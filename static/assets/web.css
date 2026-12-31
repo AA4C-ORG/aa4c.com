@@ -117,7 +117,7 @@ h1+.lead{margin-top:19px}
 .notice,.boundary{border-left:3px solid var(--spot);background:var(--notice);color:var(--ink);padding:18px 23px;line-height:1.8;font-size:15px;border-radius:0 7px 7px 0}
 .boundary{display:flex;align-items:flex-start;gap:13px;background:var(--surface);border-color:var(--accent);margin-block:22px}.boundary .ic{margin-top:4px}
 code,pre,.links a,.steps a:not(.line),.tiers b{font-family:var(--mon)}
-pre,.digest,.spec,.usecase,.docbox,.packages section,.steps section,.resources a,.lead{min-width:0;overflow-wrap:anywhere}
+pre,.digest,.spec,.usecase,.docbox,.packages section,.steps section,.resources a,.lead,.sub,.notice,summary,code{min-width:0;overflow-wrap:anywhere}
 pre{background:var(--code);color:#fff;border-radius:8px;padding:20px;font-size:14px;white-space:pre-wrap;position:relative}
 pre:has(button){padding-right:85px}
 pre button{position:absolute;top:13px;right:12px;min-width:58px;color:#fff;border:1px solid #597874;background:transparent;border-radius:5px;padding:4px 10px;font-size:13px}
