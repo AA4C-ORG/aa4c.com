@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "version": "v0.0.7",
+  "source_commit": "f90fcc998578ac86c9f40be7d26f89a7adf16eab",
+  "scope": "Editorial task guide. Examples are not authorization. Check runtime tools, human steps and granted scope.",
+  "tasks": [
+    {
+      "id": "nearby",
+      "title": "传给身边的人",
+      "short": "同一网络，电脑和手机之间互传文件。",
+      "intro": "双方都装了 AA4C 时优先使用加密直传。对方没安装时，先了解扫码收发的网络和隐私限制。",
+      "person": "确认两台设备在同一可互访网络。两台新装陌生设备需由接收方自愿临时开启「所有人（10 分钟）」；发送前核对目标设备指纹。",
+      "agent": "先查可用路径和附近设备。没有明确唯一目标就停止，不把加密直传改为 HTTP 或系统分享。",
+      "commands": [
+        "proximity.routes",
+        "nearby.list",
+        "send.files",
+        "transfers.show"
+      ],
+      "human": "需要人选择接收方，陌生请求由人接受。",
+      "limitation": "已支持签名局域网发现信标（自动剔除过期条目）、去回环地址与非回环扫码页；跨系统真机与访客网络组合仍在验收。",
+      "guide": "/docs/nearby/",
+      "state": "testing",
+      "inspect_first": [
+        "proximity.routes",
+        "nearby.list"
+      ],
+      "stop_if": [
+        "route_changed",
+        "ambiguous_recipient",
+        "human_step"
+      ],
+      "success_check": "接收端有完成记录，能打开测试文件并核对内容。"
+    },
+    {
+      "id": "my-devices",
+      "title": "传到自己的设备",
+      "short": "把电脑上的报告发给另一台设备。",
+      "intro": "自己的设备加入同一身份后，可以在已授权范围内互传。设备是否属于你，比它叫什么更重要。",
+      "person": "先在两台设备核对身份与安全码。只选择名单中唯一、未吊销的目标指纹，重名设备不会被自动选中。",
+      "agent": "读取设备列表和本次授权范围。只发送明确指定的文件，遇到重名、已吊销或源文件变更立即停止。",
+      "commands": [
+        "devices.list",
+        "devices.join.preview",
+        "devices.join.pending",
+        "send.files",
+        "send.queue",
+        "transfers.show"
+      ],
+      "human": "生成/批准/确认入组码、升格主设备（2-of-N 联签）、吊销设备及保存/使用恢复码都必须由本人完成。",
+      "limitation": "已实现桌面/Android/iOS 三端设备入组协议、单事务原子身份切换、早期默认目录防新建守卫与暂存校验迁移（aa4c migrate）、多主设备 2-of-N 联签升格、离线恢复码恢复、文件版本 BLAKE3 锁（传输中改写同步更新队列 needs_reconfirm）与桌面稳定设备指纹选择；两台真实物理机跨平台联调与系统原生密钥链仍在验收。",
+      "guide": "/docs/my-devices/",
+      "state": "testing",
+      "inspect_first": [
+        "devices.list"
+      ],
+      "stop_if": [
+        "ambiguous_recipient",
+        "recipient_revoked",
+        "scope_denied",
+        "file_changed"
+      ],
+      "success_check": "发送端记录终态且含对端签收证据，接收端核对文件。排队、提交或收到传输编号都不能证明送达。"
+    },
+    {
+      "id": "contacts-and-relay",
+      "title": "发给远方的家人",
+      "short": "邀请联系人，或只发一次文件。",
+      "intro": "常联系的人可以先加联系人。临时交付一份文件可用一次性发送链接。两种操作的结果不同。",
+      "person": "先决定是否建立联系人关系。粘贴链接后先离线预览发送方信息、文件摘要或核对码，再由双端人工确认。",
+      "agent": "只检查当前联系人和中转状态。遇到邀请、取件或新授权，停下交还本人。",
+      "commands": [
+        "contacts.list",
+        "contacts.invite.pending",
+        "contacts.invite.preview",
+        "share.preview",
+        "relay.status",
+        "status.show"
+      ],
+      "human": "邀请与一次性发送链接均为敏感凭证，不交给 Agent；添加联系人需双端人工确认。",
+      "limitation": "三端已补齐离线预览防竞态与待审批邀请入口，完成独立发送机仅 TCP 回退中转担保登记与一次性取件链接重启隔离；三机公网与运营商 NAT 实测仍在验收，当前先别把 NAS 直接暴露到公网。",
+      "guide": "/docs/contacts-and-relay/",
+      "state": "testing",
+      "inspect_first": [
+        "contacts.list",
+        "relay.status",
+        "status.show"
+      ],
+      "stop_if": [
+        "credential_required",
+        "unreachable",
+        "trust_change"
+      ],
+      "success_check": "对方本人核对联系人关系或收到的文件。打开链接只能证明网页可访问。"
+    },
+    {
+      "id": "spaces",
+      "title": "整理家庭相册",
+      "short": "了解共享文件夹、常开设备和副本。",
+      "intro": "让一台常开的电脑保留完整副本，其他设备按需取回。开始前，给照片保留一份独立备份。",
+      "person": "用少量测试照片核实谁能编辑、谁只能看，再到目标设备读回。",
+      "agent": "只读查看空间、目录和文件索引。不自行调整成员或同步策略。",
+      "commands": [
+        "spaces.list",
+        "folders.list",
+        "folders.browse",
+        "folders.sync"
+      ],
+      "human": "成员变更由所有者确认。删除可能同步到其他设备。",
+      "limitation": "已实现分层同步到达确认（本地扫描/入队/部分或全部对端签收）与大目录按编码字节数分页断点续传；真机万级相册长跑与移动端后台保活仍在验收。",
+      "guide": "/docs/spaces/",
+      "state": "testing",
+      "inspect_first": [
+        "spaces.list",
+        "folders.list",
+        "folders.browse"
+      ],
+      "stop_if": [
+        "membership_changed",
+        "write_requested",
+        "sync_policy_change"
+      ],
+      "success_check": "查看分层到达状态确认目标对端已签收，并从另一台设备实际读回文件。"
+    },
+    {
+      "id": "remote-access",
+      "title": "连接家里的电脑",
+      "short": "通过本机端口访问自己的 SSH 等服务。",
+      "intro": "服务转发只负责连接，仍需使用 SSH 等服务自己的身份验证。",
+      "person": "仅为自己的设备开放明确需要的服务，用完关闭本机转发。",
+      "agent": "先查看现有服务。只有收到明确请求并具备转发授权时才考虑打开，结束后关闭。",
+      "commands": [
+        "services.list",
+        "tunnel.list",
+        "tunnel.open",
+        "tunnel.close"
+      ],
+      "human": "发布服务由人完成。转发需单独授权。",
+      "limitation": "跨网、UDP 受限环境与真实客户端组合仍待真机验收。",
+      "guide": "/docs/remote-access/",
+      "state": "testing",
+      "inspect_first": [
+        "services.list",
+        "tunnel.list"
+      ],
+      "stop_if": [
+        "unpublished_service",
+        "endpoint_mismatch",
+        "grant_missing"
+      ],
+      "success_check": "目标服务身份核对通过，操作结束后转发列表确认已关闭。"
+    },
+    {
+      "id": "agents-mcp",
+      "title": "交给 Agent 办理",
+      "short": "让 Agent 先检查状态，再按授权行动。",
+      "intro": "先看已安装版本提供哪些操作。官网提供静态资料，实际权限取决于本机的会话。",
+      "person": "向 Agent 指明哪一份文件和哪台设备。首次接入可先要求它只读检查。",
+      "agent": "先读取 aa4c://session 与引擎状态。工具缺失、授权不足、预算耗尽、目标不明和需人工确认时都应停止。",
+      "commands": [
+        "status.show",
+        "devices.list",
+        "transfers.list"
+      ],
+      "human": "命令存在不代表当前 Agent 获准执行。",
+      "limitation": "已支持零副作用安装自检（aa4c version --json / doctor --json）、引擎层强制只读 MCP（aa4c mcp --read-only）、只打印不改配置的 aa4c mcp config、受保护本地 IPC 共享常驻引擎、aa4c://session 能力与回环宿主状态说明以及跨调用累计发送字节预算。",
+      "guide": "/docs/agents-mcp/",
+      "state": "preview",
+      "inspect_first": [
+        "status.show"
+      ],
+      "stop_if": [
+        "engine_unavailable",
+        "schema_mismatch",
+        "scope_denied"
+      ],
+      "success_check": "会话能取得运行状态与能力边界且引擎在线。出现工具名本身无法证明可执行。"
+    }
+  ],
+  "semantics": {
+    "commands": "reference_only",
+    "inspect_first": "Only if the session grants access. Check engine state before any work.",
+    "stop_if": "Editorial conditions, not engine error codes. Also stop on global index constraints.",
+    "success_check": "Human-readable acceptance criteria. Never infer completion without evidence."
+  }
+}

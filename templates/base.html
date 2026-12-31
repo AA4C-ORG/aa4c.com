@@ -18,7 +18,7 @@
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/web.css">
 {% if not landing %}<link rel="alternate" type="application/json" title="AA4C Agent 资料索引" href="/agents/index.json">{% endif %}
-{% if here == "/agents/commands/" or here == "/download/" or here=="/agents/" or here=="/docs/quick-start/" %}<script src="/assets/tools.js" defer></script>{% endif %}
+{% if here == "/" or here == "/install/" or here == "/agents/commands/" or here == "/download/" or here=="/agents/" or here=="/docs/quick-start/" %}<script src="/assets/tools.js" defer></script>{% endif %}
 </head><body{% if landing %} class="landing"{% endif %}>
 {% if not landing %}<a class="skip" href="#main">跳到正文</a>{% endif %}
 <header><div class="wrap nav">{{ <logo  /> }}
@@ -29,8 +29,8 @@
 <main id="main">{% block content %}{% endblock content %}</main>
 {% if not landing %}<footer><div class="wrap">
 <div class="footgrid"><div>{{ <logo  /> }}<p>开源的点对点文件传输与设备互联工具。</p><a href="mailto:support@aa4c.com">support@aa4c.com</a></div>
-<div><b>使用 AA4C</b><a href="/download/">下载与校验</a><a href="/docs/">使用指南</a><a href="/docs/faq/">常见问题</a><a href="/changelog/">更新记录</a></div>
-<div><b>开发与自动化</b><a href="/agents/">Agent 接入</a><a href="/agents/commands/">命令手册</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/AA4C-ORG/AA4C/blob/{{channel.commit}}/book/src/SUMMARY.md" rel="noopener noreferrer">设计书 ↗</a></div>
+<div><b>使用 AA4C</b><a href="/install/">安装与验证</a><a href="/download/">下载与校验</a><a href="/docs/">使用指南</a><a href="/docs/faq/">常见问题</a><a href="/changelog/">更新记录</a></div>
+<div><b>开发与自动化</b><a href="/agents/">Agent 接入</a><a href="/agents/commands/">命令手册</a><a href="/install.md">install.md</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/AA4C-ORG/AA4C/blob/{{channel.commit}}/book/src/SUMMARY.md" rel="noopener noreferrer">设计书 ↗</a></div>
 <div><b>信任与支持</b><a href="/security/">安全架构</a><a href="/privacy/">隐私说明</a><a href="mailto:dev@aa4c.com">报告安全问题</a><a href="https://github.com/AA4C-ORG/AA4C" rel="noopener noreferrer">GitHub ↗</a></div></div>
 <div class="footbase"><span>AA4C &nbsp; / &nbsp; {{release.tag}} 开发者预览</span><a href="https://github.com/AA4C-ORG/AA4C/blob/{{channel.commit}}/LICENSE" rel="noopener noreferrer">Apache-2.0 ↗</a></div></div></footer>
 {% else %}<footer class="safefoot"><a href="/privacy/">隐私说明</a> · <a href="/security/">安全说明</a></footer>{% endif %}

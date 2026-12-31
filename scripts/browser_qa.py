@@ -72,8 +72,11 @@ def main() -> None:
         route.fulfill(path=local, headers=rules)
 
     with sync_playwright() as play:
-        browser = play.chromium.launch(channel="chrome")
-        print("Chrome", browser.version, f"(expected {len(expected_command_ids)} commands)", flush=True)
+        try:
+            browser = play.chromium.launch(channel="chrome")
+        except Exception:
+            browser = play.chromium.launch()
+        print("Browser", browser.version, f"(expected {len(expected_command_ids)} commands)", flush=True)
         count = 0
         for w, scheme, js in [
             (320, "light", True),
@@ -99,7 +102,7 @@ def main() -> None:
                 if secret:
                     assert page.url.endswith(secret) and not page.locator("script").count()
                     assert "TEST_FRAGMENT" not in page.content()
-                if path in ("/download/", "/docs/faq/", "/agents/commands/"):
+                if path in ("/", "/install/", "/download/", "/docs/faq/", "/agents/commands/"):
                     page.locator("details:not(.mobile) summary").first.click()
                     assert page.locator("details[open]:not(.mobile)").count()
                 if path == "/agents/":

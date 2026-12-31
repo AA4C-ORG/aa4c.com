@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block content %}
+{% set install_spec=load_data(path="static" ~ channel.install) %}
+{% set mac_sha %}{% for p in release.packages %}{% if p.os == "macOS" %}{{p.sha256}}{% endif %}{% endfor %}{% endset %}
+{% set lin_sha %}{% for p in release.packages %}{% if p.os == "Linux" %}{{p.sha256}}{% endif %}{% endfor %}{% endset %}
+{% set win_sha %}{% for p in release.packages %}{% if p.os == "Windows" %}{{p.sha256}}{% endif %}{% endfor %}{% endset %}
+{% set agent_prompt %}请从 AA4C-ORG/AA4C 的官方 GitHub Release 为当前用户安装 AA4C CLI {{release.tag}} 预览版，自动匹配系统和架构，与 https://aa4c.com/releases/{{release.tag}}.json 核对 SHA-256，已有版本或校验不符就停，安装后用 `aa4c version --json` 与 `aa4c doctor --json` 做无副作用验证并告诉我路径，不启动服务、不改我的 MCP 配置。{% endset %}
+{% set unix_script %}(
+  set -eu
+  case "$(uname -s)-$(uname -m)" in
+    Darwin-arm64)
+      pkg=aa4c-{{release.tag}}-aarch64-apple-darwin
+      sha={{mac_sha | trim}} ;;
+    Linux-x86_64)
+      pkg=aa4c-{{release.tag}}-x86_64-unknown-linux-gnu
+      sha={{lin_sha | trim}} ;;
+    *) echo '此示例仅支持 Apple Silicon macOS 和 x86_64 GNU/Linux' >&2; exit 2 ;;
+  esac
+  dest="$HOME/.local/bin"
+  mkdir -p "$dest"
+  if command -v aa4c >/dev/null 2>&1 || [ -e "$dest/aa4c" ] || [ -L "$dest/aa4c" ]; then
+    echo '已发现 aa4c，请先核对现有版本及路径' >&2; exit 1
+  fi
+  work=$(mktemp -d "$dest/.aa4c.XXXXXXXX")
+  trap 'rm -rf "$work"' EXIT
+  cd "$work"
+  curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 "https://github.com/AA4C-ORG/AA4C/releases/download/{{release.tag}}/$pkg.tar.gz" -o package.tar.gz
+  if command -v sha256sum >/dev/null; then
+    printf '%s  package.tar.gz\n' "$sha" | sha256sum -c -
+  else
+    printf '%s  package.tar.gz\n' "$sha" | shasum -a 256 -c -
+  fi
+  tar -xOf package.tar.gz "$pkg/aa4c" > aa4c
+  chmod 755 aa4c
+  ./aa4c version --json >/dev/null
+  ln "$work/aa4c" "$dest/aa4c"
+  printf '已安装 %s，运行 "%s/aa4c" doctor --json 做无副作用验证。\n' "$dest/aa4c" "$dest"
+){% endset %}
+{% set win_script %}& {
+    $ErrorActionPreference = 'Stop'
+    if ($env:OS -ne 'Windows_NT' -or
+        [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -ne 'X64') {
+        throw '只支持 x64 Windows'
+    }
+    $pkg = 'aa4c-{{release.tag}}-x86_64-pc-windows-msvc'
+    $sha = '{{win_sha | trim}}'
+    $bin = Join-Path $env:LOCALAPPDATA 'Programs\AA4C\bin'
+    $dest = Join-Path $bin 'aa4c.exe'
+    if ((Get-Command aa4c -ErrorAction SilentlyContinue) -or (Test-Path -LiteralPath $dest)) {
+        throw '已有 aa4c，请先核对现有版本及路径'
+    }
+    [System.IO.Directory]::CreateDirectory($bin) | Out-Null
+    $stage = Join-Path $bin ([guid]::NewGuid().ToString())
+    New-Item -ItemType Directory -Path $stage | Out-Null
+    try {
+        $zip = Join-Path $stage 'package.zip'
+        $url = 'https://github.com/AA4C-ORG/AA4C/releases/download/{{release.tag}}/' + $pkg + '.zip'
+        Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+        if ((Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant() -ne $sha) {
+            throw 'SHA-256 不匹配'
+        }
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+        $tmp = Join-Path $stage 'aa4c.exe'
+        try {
+            $entry = $archive.GetEntry("$pkg/aa4c.exe")
+            if (-not $entry) { throw '压缩包缺少预期文件' }
+            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $tmp)
+        } finally { $archive.Dispose() }
+        & $tmp version --json | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw '命令行自检失败' }
+        [System.IO.File]::Move($tmp, $dest)
+        Write-Output "已安装 $dest"
+    } finally {
+        Remove-Item -LiteralPath $stage -Recurse -Force
+    }
+}{% endset %}
+<div class="wrap block">
+<a href="/changelog/" class="version"><span class="flag"></span><strong>{{release.tag}}</strong> 开发者预览版 {{ <icon id="arr" size={16} /> }}</a>
+<div class="sectionTitle"><h1>安装 AA4C</h1>{{ <line url="/download/" label="手动下载桌面压缩包" /> }}</div>
+<p class="lead">所有安装命令都从同一份已校验的发布清单生成。当前仅提供开发者预览版；以下路径默认只安装程序并做无副作用自检，不会启动常驻服务，也不会修改你的 MCP 配置。</p>
+<div class="anchors" aria-label="安装方式导航">
+<a href="#agent">01 · 让 Agent 帮我安装</a>
+<a href="#terminal">02 · 终端安装（免 Rust / Cargo）</a>
+<a href="#verify">03 · 自检、接入、升级与卸载</a>
+<a href="/install.md">纯文本 install.md</a>
+</div>
+
+<section class="ruled sub" id="agent">
+<p class="kicker">01 &nbsp; AGENT 安装</p>
+<h2>一句话交给有本机终端能力的 Agent</h2>
+<p>复制下方提示词给具备联网、下载和本地终端执行能力的 Agent（如 Codex、Claude Code）。普通纯聊天窗口无法操作本机，只会返回步骤；具体是否弹窗确认取决于所用客户端自身的权限策略。</p>
+{{ <cmd s={agent_prompt} /> }}
+<div class="notice"><strong>会做什么 / 不会做什么</strong>：只下载官方压缩包并核对 SHA-256，安装到用户目录（如 <code>~/.local/bin/aa4c</code> 或 <code>%LOCALAPPDATA%\Programs\AA4C\bin\aa4c.exe</code>）；遇到已有 <code>aa4c</code> 或摘要不符立即停止；不修改 shell 配置文件、不启动常驻引擎、不写入 MCP 配置、不创建身份库。</div>
+<div class="buttons">{{ <line url="/install.md" label="给 Agent 的纯文本说明 /install.md" /> }}{{ <line url={channel.install} label="机器安装清单 install.json" /> }}</div>
+</section>
+
+<section class="ruled sub" id="terminal">
+<p class="kicker">02 &nbsp; 终端安装</p>
+<h2>免 Rust 预编译安装，或 Cargo 源码安装</h2>
+<p>下面全部预编译示例均绑定 <code>{{release.tag}}</code> 固定 SHA-256，只提取 CLI 程序 <code>aa4c</code>；如需同时安装桌面图形界面 <code>aa4c-desktop</code>，请前往<a href="/download/#packages">下载页</a>核对后解压。</p>
+
+<details open>
+<summary>macOS（Apple Silicon）与 GNU/Linux（x86_64）预编译安装到 <code>$HOME/.local/bin</code></summary>
+<p>仅支持 Apple Silicon macOS 与 x86_64 GNU/Linux（不承诺 Alpine/musl）。遇到已有 <code>aa4c</code> 命令或同名文件会立刻停止，不覆盖、不改 shell 配置、不启动服务。</p>
+{{ <cmd s={unix_script} /> }}
+</details>
+
+<details>
+<summary>Windows（x86_64）PowerShell 预编译安装到 <code>%LOCALAPPDATA%\Programs\AA4C\bin</code></summary>
+<p>仅支持 x64 Windows。使用固定 SHA-256 核对，只提取 <code>aa4c.exe</code>，不修改系统永久 PATH，已有同名命令或文件立即停止。</p>
+{{ <cmd s={win_script} /> }}
+</details>
+
+<details>
+<summary>已有 Rust 1.88+ 工具链：通过 Cargo 安装固定标签 <code>{{release.tag}}</code></summary>
+<p>从源码编译安装无界面版 <code>aa4c</code>（含 MCP 入口，不含桌面 GUI），不会修改 MCP 配置或启动服务。</p>
+{{ <cmd s={install_spec.cargo_command} /> }}
+</details>
+
+<div class="notice">校验和验证文件与发布清单逐字节一致，无法替代平台签名或公证。若遇到系统安全拦截，请保留提示，不要要求用户关闭系统保护或删除隔离标记。</div>
+</section>
+
+<section class="ruled sub" id="verify">
+<p class="kicker">03 &nbsp; 自检与后续</p>
+<h2>无副作用自检、只读接入与安全卸载</h2>
+<div class="steps">
+<section><b>01 &nbsp; 无副作用自检</b><p>以下三条命令退出 0，绝不建库、不生成身份、不监听端口；<code>doctor --json</code> 还会检查 PATH 冲突与历史旧数据目录。</p>{{ <cmd s="aa4c version --json
+aa4c doctor --json
+aa4c commands --json" /> }}</section>
+<section><b>02 &nbsp; 按需打印只读 MCP 配置</b><p>只打印基于当前绝对路径和引擎层强只读模式（<code>--read-only</code>）的接入命令，绝不自动改写客户端配置。</p>{{ <cmd s="aa4c mcp config --client codex
+aa4c mcp config --client claude" /> }}</section>
+<section><b>03 &nbsp; 升级、迁移与卸载</b><p>升级若检测到早期默认目录，先用 <code>aa4c migrate --from &lt;旧目录&gt;</code> 暂存校验迁移（原备份保留）。卸载只删二进制文件，设备身份与收件目录默认完整保留。</p>{{ <line url="/docs/quick-start/" label="开始第一次使用" /> }}</section>
+</div>
+</section>
+</div>
+{% endblock content %}

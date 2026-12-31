@@ -345,4 +345,12 @@ pre button{top:auto;bottom:12px}
 .answers h3{margin:8px 0}
 #dupe:checked~.answers section:nth-child(1),#denied:checked~.answers section:nth-child(2),#queued:checked~.answers section:nth-child(3),#done:checked~.answers section:nth-child(4){display:block}
 @media(max-width:600px){.rehearse label{width:46%;text-align:center;padding-inline:7px}.answers{padding:17px}.answers h3{font-size:19px}}
+.quietinstall{margin-top:18px;max-width:34em;border-top:0!important}
+.quietinstall summary{padding:6px 26px 6px 0!important;font-size:15px;color:var(--accent);width:fit-content}
+.quietinstall summary:after{top:5px!important;font-size:18px!important}
+.quietinstall p{font-size:14px;padding:8px 0 10px}
+.quietinstall pre{margin:0 0 12px;font-size:13px}
+.anchors{display:flex;flex-wrap:wrap;gap:10px 14px;margin:24px 0 10px}
+.anchors a{font-size:14px;font-weight:600;color:var(--accent);background:var(--surface);padding:7px 14px;border-radius:8px;border:1px solid var(--rule)}
+.anchors a:hover{border-color:var(--accent)}
 
