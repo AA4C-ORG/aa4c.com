@@ -11,11 +11,15 @@
 <h1>{{page.title}}</h1>
 {% if here=="/docs/quick-start/" %}
 <p class="lead">准备两台可信电脑和一份没有敏感信息的小文件。先验证安装，再尝试传输。附近发现和跨网连接仍在联调。</p>
-<h2>01 &nbsp; 验证压缩包</h2><p>在<a href="/download/">下载页</a>选对系统和处理器。用对应命令计算 SHA-256，与发布值逐位核对后解压。系统拦截时请先停下核实来源。</p>
-<h2>02 &nbsp; 确认程序可以启动</h2><p>桌面用户打开解压目录中的 aa4c-desktop。命令行用户可在解压目录打开终端，读取命令清单。</p>
-<p>macOS 和 Linux</p>{{ <cmd s="./aa4c commands --json" /> }}
-<p>Windows PowerShell</p>{{ <cmd s=".\\aa4c.exe commands --json" /> }}
-<p>看到命令数组就说明本机程序可执行。此步骤不会向对方发文件。</p>
+<h2>01 &nbsp; 安装并核对 SHA-256</h2><p>前往<a href="/install/">安装与验证页</a>（支持一句话交给 Agent、免 Rust 预编译或 Cargo 标签安装）或<a href="/download/">下载页</a>选对系统和处理器，计算 SHA-256 与发布清单逐位核对后再解压。系统安全拦截时请先停下核实来源。</p>
+<h2>02 &nbsp; 无副作用自检，再按需启动常驻</h2><p>命令行用户先运行以下零副作用命令（退出 0，不会创建数据库、不会生成身份、不会监听端口，也不会对外发包）：</p>
+<p>macOS 和 Linux</p>{% set qs_unix %}./aa4c version --json
+./aa4c doctor --json
+./aa4c commands --json{% endset %}{{ <cmd s={qs_unix} /> }}
+<p>Windows PowerShell</p>{% set qs_win %}.\aa4c.exe version --json
+.\aa4c.exe doctor --json
+.\aa4c.exe commands --json{% endset %}{{ <cmd s={qs_win} /> }}
+<p>确认版本、提交号与路径无误后，再由本人打开桌面版 <code>aa4c-desktop</code> 或按需运行 <code>aa4c up</code> 启动常驻服务（若检测到早期默认目录，先按 <code>doctor</code> 提示使用 <code>aa4c migrate</code> 暂存迁移）。</p>
 <h2>03 &nbsp; 尝试两台设备互传</h2><p>先区分「已加入的我的设备」「联系人」与「陌生设备」。两台全新安装的陌生设备默认处于「仅联系人」接收模式，不会自动向陌生人开放接收。在可信局域网内，接收方可自愿在首页点击「临时允许附近所有人（10 分钟）」（此期间附近人能看到本机设备名，每笔文件仍需本人确认，到期自动恢复为仅联系人）。确认目标与设备指纹后，先用一份可丢弃的小文件发送。如果列表仍为空，先看<a href="/docs/faq/">排障说明</a>。</p>
 <h2>04 &nbsp; 到接收端核对</h2><p>查看传输结果，再实际打开收到的文件。内容一致才算通过。若显示排队，请先等对方上线并检查记录，避免重复发送。</p>
 {{ <line url="/docs/nearby/" label="查看身边互传的前提" /> }}

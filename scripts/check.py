@@ -108,9 +108,16 @@ ref = index["preview"]
 tasks = read(ref["tasks"])
 cmds = read(ref["registry"])
 release = read(ref["artifacts"])
+install_spec = read(ref["install"])
 assert index["constraints"]["web_execution"] is False
-assert tasks["version"] == ref["version"] == release["tag"]
-assert tasks["source_commit"] == ref["commit"] == release["commit"]
+assert tasks["version"] == ref["version"] == release["tag"] == install_spec["version"]
+assert tasks["source_commit"] == ref["commit"] == release["commit"] == install_spec["source_commit"]
+assert install_spec["release_manifest"] == ref["artifacts"]
+assert (root / "install/index.html").is_file(), "missing /install/ page"
+assert (root / "install.md").is_file(), "missing /install.md plain doc"
+install_html = (root / "install/index.html").read_text()
+install_md = (root / "install.md").read_text()
+assert ref["version"] in install_html and ref["version"] in install_md
 assert release["preview"] is True
 ids = {c["id"] for c in cmds}
 assert len(ids) == ref["command_count"] == len(cmds)
@@ -123,11 +130,17 @@ for t in tasks["tasks"]:
     assert all(c["tier"] == "read" for c in cmds if c["id"] in t["inspect_first"])
     assert t["stop_if"] and t["success_check"]
     assert (root / t["guide"].lstrip("/") / "index.html").is_file()
+install_by_pkg = {t["package"]: t for t in install_spec["targets"]}
+assert len(install_by_pkg) == len(release["packages"])
 for p in release["packages"]:
     assert re.fullmatch(r"[0-9a-f]{64}", p["sha256"]) and p["digest"] == "sha256:" + p["sha256"]
     assert p["url"] == "https://github.com/AA4C-ORG/AA4C/releases/download/" + ref["version"] + "/" + p["name"]
     assert p["checkurl"] == p["url"] + ".sha256"
     assert p["sha256"] in (root / "download/index.html").read_text()
+    assert p["sha256"] in install_html and p["sha256"] in install_md
+    it = install_by_pkg[p["name"]]
+    assert it["sha256"] == p["sha256"] and it["target"] == p["target"]
+    assert it["components"] == p["components"] and it["verify_args"] == p["verify_args"]
 
 headers_text = (root / "_headers").read_text()
 assert "connect-src 'none'" in headers_text

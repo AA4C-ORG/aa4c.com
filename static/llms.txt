@@ -5,6 +5,7 @@
 ## Discovery
 
 - [Machine index](https://aa4c.com/agents/index.json) — stable and preview channels are separate.
+- [Install guide (plain text)](https://aa4c.com/install.md) — verified installation manifest, SHA-256 policy, and zero-side-effect checks.
 - [Agent guide](https://aa4c.com/agents/) — CLI, MCP and user consent.
 - [Task guides](https://aa4c.com/docs/) — prerequisites and feature limitations.
 - [Security](https://aa4c.com/security/) — trust boundaries and disclosure.

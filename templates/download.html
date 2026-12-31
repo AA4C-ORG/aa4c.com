@@ -4,7 +4,12 @@
 <a href="/changelog/" class="version"><span class="flag"></span><strong>{{release.tag}}</strong> 开发者预览版 {{ <icon id="arr" size={16} /> }}</a>
 <div class="sectionTitle"><h1>下载 AA4C</h1>{{ <line url={release.url} label="GitHub Releases" external={true} /> }}</div>
 <p class="lead">每个压缩包都含桌面应用和命令行程序。先选系统和处理器，再核对下载文件。建议用非敏感的测试文件试用。</p>
-<div class="packages">{% for pkg in release.packages %}<section>
+<div class="anchors" aria-label="安装路径切换">
+<a href="#packages">下载桌面版与 CLI</a>
+<a href="/install/#terminal">终端安装（免 Rust / Cargo）</a>
+<a href="/install/#agent">让 Agent 安装</a>
+</div>
+<div class="packages" id="packages">{% for pkg in release.packages %}<section>
 {{ <icon id={pkg.icon} size={37} /> }}
 <h2>{{pkg.os}}</h2><p>{{pkg.arch}} &nbsp; · &nbsp; {{pkg.mib}} MiB</p>
 <a class="btn primary" href="{{pkg.url | safe}}" rel="noopener noreferrer">{{ <icon id="down" /> }}下载 .{{pkg.filetype}}</a>

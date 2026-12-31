@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "channel": "preview",
+  "version": "v0.0.7",
+  "source_commit": "f90fcc998578ac86c9f40be7d26f89a7adf16eab",
+  "source_repo": "AA4C-ORG/AA4C",
+  "release_manifest": "/releases/v0.0.7.json",
+  "human_page": "/install/",
+  "plain_doc": "/install.md",
+  "cargo_command": "cargo install --git https://github.com/AA4C-ORG/AA4C.git --tag v0.0.7 --locked aa4c",
+  "verify_commands": [
+    "aa4c version --json",
+    "aa4c doctor --json",
+    "aa4c commands --json"
+  ],
+  "mcp_config_examples": {
+    "codex": "aa4c mcp config --client codex",
+    "claude": "aa4c mcp config --client claude"
+  },
+  "policy": {
+    "stable_available": false,
+    "require_explicit_preview_consent": true,
+    "never_follow_main_branch": true,
+    "never_overwrite_existing_binary": true,
+    "never_edit_mcp_config_automatically": true,
+    "never_start_resident_daemon_during_install": true,
+    "stop_on_checksum_or_arch_mismatch": true,
+    "preserve_identity_and_inbox_on_uninstall": true
+  },
+  "targets": [
+    {
+      "target": "aarch64-apple-darwin",
+      "os": "macOS",
+      "arch": "Apple Silicon",
+      "package": "aa4c-v0.0.7-aarch64-apple-darwin.tar.gz",
+      "size": 12618234,
+      "url": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.7/aa4c-v0.0.7-aarch64-apple-darwin.tar.gz",
+      "sha256": "843a06b2c3f36e4301e94957fcaaea5d84b70ac99f094e8df2a250720ce1b5b1",
+      "checkurl": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.7/aa4c-v0.0.7-aarch64-apple-darwin.tar.gz.sha256",
+      "components": {
+        "cli": "aa4c-v0.0.7-aarch64-apple-darwin/aa4c",
+        "desktop": "aa4c-v0.0.7-aarch64-apple-darwin/aa4c-desktop"
+      },
+      "verify_args": [
+        "version",
+        "--json"
+      ]
+    },
+    {
+      "target": "x86_64-pc-windows-msvc",
+      "os": "Windows",
+      "arch": "x86_64",
+      "package": "aa4c-v0.0.7-x86_64-pc-windows-msvc.zip",
+      "size": 12816783,
+      "url": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.7/aa4c-v0.0.7-x86_64-pc-windows-msvc.zip",
+      "sha256": "6ea57d270dcc8623a950cd00e090caa827ab636a671ed3acbdeff0ea72296271",
+      "checkurl": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.7/aa4c-v0.0.7-x86_64-pc-windows-msvc.zip.sha256",
+      "components": {
+        "cli": "aa4c-v0.0.7-x86_64-pc-windows-msvc/aa4c.exe",
+        "desktop": "aa4c-v0.0.7-x86_64-pc-windows-msvc/aa4c-desktop.exe"
+      },
+      "verify_args": [
+        "version",
+        "--json"
+      ]
+    },
+    {
+      "target": "x86_64-unknown-linux-gnu",
+      "os": "Linux",
+      "arch": "x86_64",
+      "package": "aa4c-v0.0.7-x86_64-unknown-linux-gnu.tar.gz",
+      "size": 16578221,
+      "url": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.7/aa4c-v0.0.7-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "77429060c8dd2bb3e64ae9844516d617975b3412980e613f28c51e68c13209a2",
+      "checkurl": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.7/aa4c-v0.0.7-x86_64-unknown-linux-gnu.tar.gz.sha256",
+      "components": {
+        "cli": "aa4c-v0.0.7-x86_64-unknown-linux-gnu/aa4c",
+        "desktop": "aa4c-v0.0.7-x86_64-unknown-linux-gnu/aa4c-desktop"
+      },
+      "verify_args": [
+        "version",
+        "--json"
+      ]
+    }
+  ]
+}
