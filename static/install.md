@@ -27,6 +27,16 @@
 - Linux x86_64 GNU: `https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.7/aa4c-v0.0.7-x86_64-unknown-linux-gnu.tar.gz` (checksum: `https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.7/aa4c-v0.0.7-x86_64-unknown-linux-gnu.tar.gz.sha256`)
 - Windows x86_64: `https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.7/aa4c-v0.0.7-x86_64-pc-windows-msvc.zip` (checksum: `https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.7/aa4c-v0.0.7-x86_64-pc-windows-msvc.zip.sha256`)
 
+## Official Installers & Release Signing Key (`v0.0.8+` CDN + Offline Today)
+
+- Unix installer (POSIX sh, zero Python/Node/jq): `https://aa4c.com/install.sh` (checksum: `https://aa4c.com/install.sh.sha256`)
+- Windows installer (PowerShell 5.1+/7+): `https://aa4c.com/install.ps1` (checksum: `https://aa4c.com/install.ps1.sha256`)
+- Official OpenSSH Ed25519 allowed_signers key: `https://aa4c.com/keys/release-signing.pub` (fingerprint: `SHA256:oZUgoLvLvHXnNmoFOg1l/rp/jv0eoaMfEcVVwxlXw3M`)
+- Official CDN origin (`v0.0.8+`): `https://dl.aa4c.com` (fallback: `https://github.com/AA4C-ORG/AA4C`)
+- Always verify `install.sh` / `install.ps1` against its `.sha256` before running; never pipe unverified remote text directly into a shell.
+- Offline extraction (works today with `v0.0.7` bundles and `v0.0.8+` signed manifests):
+  `sh ./install.sh --offline ./aa4c-v0.0.7-<target>.tar.gz --sha256 <64-hex> --json`
+
 ## Cargo Source Install (Requires Rust 1.88+)
 
 ```sh

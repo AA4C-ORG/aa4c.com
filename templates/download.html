@@ -3,28 +3,46 @@
 <div class="wrap block">
 <a href="/changelog/" class="version"><span class="flag"></span><strong>{{release.tag}}</strong> 开发者预览版 {{ <icon id="arr" size={16} /> }}</a>
 <div class="sectionTitle"><h1>下载 AA4C</h1>{{ <line url={release.url} label="GitHub Releases" external={true} /> }}</div>
-<p class="lead">每个压缩包都含桌面应用和命令行程序。先选系统和处理器，再核对下载文件。建议用非敏感的测试文件试用。</p>
+<p class="lead">{% if release.cli_packages %}提供桌面组合包与更轻量的独立 CLI 包，均优先经 <code>dl.aa4c.com</code> 分发并与 GitHub Releases 逐字节一致。{% else %}每个压缩包都含桌面应用和命令行程序。先选系统和处理器，再核对下载文件。建议用非敏感的测试文件试用。{% endif %}</p>
 <div class="anchors" aria-label="安装路径切换">
-<a href="#packages">下载桌面版与 CLI</a>
-<a href="/install/#terminal">终端安装（免 Rust / Cargo）</a>
-<a href="/install/#agent">让 Agent 安装</a>
+<a href="#packages">01 · 桌面版含 CLI</a>
+<a href="/install/#terminal">02 · 只安装 CLI / MCP</a>
+<a href="/install/#offline">03 · 离线导入（U 盘 / 内网）</a>
+<a href="/install/#agent">04 · 让 Agent 安装</a>
 </div>
 <div class="packages" id="packages">{% for pkg in release.packages %}<section>
 {{ <icon id={pkg.icon} size={37} /> }}
 <h2>{{pkg.os}}</h2><p>{{pkg.arch}} &nbsp; · &nbsp; {{pkg.mib}} MiB</p>
-<a class="btn primary" href="{{pkg.url | safe}}" rel="noopener noreferrer">{{ <icon id="down" /> }}下载 .{{pkg.filetype}}</a>
+{% if pkg.cdn_url %}<a class="btn primary" href="{{pkg.cdn_url | safe}}" rel="noopener noreferrer">{{ <icon id="down" /> }}国内直连下载 .{{pkg.filetype}}</a>
+{{ <line url={pkg.url} label="GitHub 归档源下载" external={true} /> }}{% else %}<a class="btn primary" href="{{pkg.url | safe}}" rel="noopener noreferrer">{{ <icon id="down" /> }}下载 .{{pkg.filetype}}</a>{% endif %}
 <details><summary>校验 SHA-256</summary>
 <p>在压缩包所在目录运行，逐位核对结果。</p>{{ <cmd s={pkg.verify} /> }}
 <code class="digest">{{pkg.sha256}}</code>
 {{ <line url={pkg.checkurl} label="下载 .sha256 文件" external={true} /> }}</details>
 </section>{% endfor %}</div>
-<div class="notice">摘要不同请停止安装，重新从发布页获取文件。摘要可帮助发现下载错误，无法替代签名。遇到系统安全拦截，请保留提示并等待受支持的安装方式。</div>
+{% if release.cli_packages %}
+<section class="ruled sub" id="cli-packages">
+<p class="kicker">仅命令行 / 服务器 / AGENT</p>
+<h2>独立 CLI 包（不含桌面界面，约 5 MiB）</h2>
+<p>与上方桌面组合包共用同一批编译的 <code>aa4c</code> 可执行文件并做逐字节一致性校验，体积减少约 60%–66%。推荐使用<a href="/install/#terminal">官方验签安装器</a>自动验证 OpenSSH Ed25519 签名并安装。</p>
+<div class="packages">{% for cp in release.cli_packages %}<section>
+{{ <icon id={cp.icon} size={37} /> }}
+<h3>{{cp.os}} CLI</h3><p>{{cp.arch}} &nbsp; · &nbsp; {{cp.mib}} MiB</p>
+<a class="btn primary" href="{{cp.url | safe}}" rel="noopener noreferrer">{{ <icon id="down" /> }}国内直连下载 .{{cp.filetype}}</a>
+{{ <line url={cp.github_url} label="GitHub 归档源" external={true} /> }}
+<details><summary>校验 SHA-256</summary>
+<code class="digest">{{cp.sha256}}</code>
+{{ <line url={cp.checkurl} label="下载 .sha256 文件" external={true} /> }}</details>
+</section>{% endfor %}</div>
+</section>
+{% endif %}
+<div class="notice">摘要不同或签名校验失败请立即停止安装，重新从官方渠道获取文件。摘要与清单签名可验证文件完整性与官方来源，但无法替代操作系统的平台签名或公证；遇到系统安全拦截，请保留提示，不要关闭系统保护。</div>
 <div class="install"><h2>下载之后</h2><div class="steps">
-<section><b>01 &nbsp; 校验再解压</b><p>展开对应平台的校验说明。核对成功后再解压到新文件夹。</p></section>
+<section><b>01 &nbsp; 校验再解压</b><p>展开对应平台的校验说明。核对成功后再解压到新文件夹；只装 CLI 可直接用<a href="/install/#offline">离线导入模式</a>。</p></section>
 <section><b>02 &nbsp; 选择入口</b><p>有界面用 aa4c-desktop。命令行用 aa4c。Windows 程序带 .exe 后缀。</p></section>
 <section><b>03 &nbsp; 小文件试传</b><p>先读当前版本限制，确认对方设备，再发送测试文件。</p>{{ <line url="/docs/quick-start/" label="第一次使用" /> }}</section>
 </div></div>
-<div class="twocol ruled more"><div><p class="eyebrow">其他平台</p><h2>没有你的设备？</h2><p>请只使用与系统和处理器匹配的包。下载文件由 GitHub 提供。</p></div>
+<div class="twocol ruled more"><div><p class="eyebrow">其他平台</p><h2>没有你的设备？</h2><p>请只使用与系统和处理器匹配的包。{% if release.cli_packages %}文件同时分发于 <code>dl.aa4c.com</code> 与 GitHub Releases。{% else %}下载文件由 GitHub 提供；自 <code>v0.0.8</code> 起同步上线 <code>dl.aa4c.com</code> 官方国内直连源与独立 CLI 包。{% endif %}</p></div>
 <div><details open><summary>Android 与 iOS</summary><p>本版没有签名 APK 或公开 TestFlight 入口。移动端仍在联调。<a href="{{channel.source | safe}}/apps" rel="noopener noreferrer">查看移动端源码 ↗</a></p></details>
 <details><summary>NAS 与自建中转站</summary><p>无界面版包含中转能力。当前默认启动和网络可达性仍有已知限制，暂不推荐对公网部署。<a href="/docs/contacts-and-relay/">了解连接条件 →</a></p></details>
 <details><summary>从源码构建</summary><p>在 <a href="{{channel.source | safe}}" rel="noopener noreferrer">对应标签的源码 ↗</a> 根目录，用项目指定工具链构建桌面版和 CLI。</p>{{ <cmd s="cargo build --locked --release -p aa4c -p aa4c-desktop" /> }}</details></div></div>
