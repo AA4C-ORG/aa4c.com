@@ -20,6 +20,10 @@
     "human": "/docs/",
     "install": "/install/",
     "install_md": "/install.md",
+    "installer_unix": "/install.sh",
+    "installer_windows": "/install.ps1",
+    "release_signing_key": "/keys/release-signing.pub",
+    "cdn_origin": "https://dl.aa4c.com",
     "agents": "/agents/",
     "privacy": "/privacy/",
     "security": "/security/"

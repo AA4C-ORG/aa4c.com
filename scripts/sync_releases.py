@@ -72,7 +72,33 @@ def verify_local(repo_root: Path) -> tuple[dict, dict]:
         assert pkg["checkurl"] == expected_url + ".sha256", f"unexpected checkurl: {pkg['checkurl']}"
 
     assert seen_suffixes == set(ALLOWED_SUFFIXES), "missing required platform target"
-    print(f"verify-local: ok ({tag}, {len(packages)} packages verified)")
+
+    # v0.0.8+ 可选独立 CLI 包与 dl.aa4c.com 双源校验（向下兼容 v0.0.7）
+    cli_packages = release.get("cli_packages")
+    if cli_packages is not None:
+        assert len(cli_packages) == len(ALLOWED_SUFFIXES), (
+            f"expected {len(ALLOWED_SUFFIXES)} standalone CLI packages"
+        )
+        seen_cli = set()
+        for cp in cli_packages:
+            cname = cp["name"]
+            matched = [s for s in ALLOWED_SUFFIXES if cname == f"aa4c-cli-{tag}{s}"]
+            assert len(matched) == 1, f"unexpected standalone CLI package filename: {cname}"
+            seen_cli.add(matched[0])
+            assert cp["size"] > 0, f"invalid standalone CLI size: {cname}"
+            assert SHA256_RE.fullmatch(cp["sha256"]), f"invalid standalone CLI sha256: {cname}"
+            assert SHA256_RE.fullmatch(cp["binary_sha256"]), f"invalid binary_sha256: {cname}"
+            assert cp["url"] == f"https://dl.aa4c.com/releases/{tag}/{cname}", f"unexpected cli url: {cp['url']}"
+            assert (
+                cp["github_url"] == f"https://github.com/{UPSTREAM_REPO}/releases/download/{tag}/{cname}"
+            ), f"unexpected cli github_url: {cp['github_url']}"
+        assert seen_cli == set(ALLOWED_SUFFIXES), "missing required standalone CLI target"
+
+    print(
+        f"verify-local: ok ({tag}, {len(packages)} bundles"
+        + (f", {len(cli_packages)} standalone CLIs" if cli_packages else "")
+        + " verified)"
+    )
     return index, release
 
 
@@ -169,6 +195,36 @@ def check_upstream(repo_root: Path, summary_file: str | None) -> int:
             return 1
 
     lines.append(f"- 当前清单 `{local_tag}` 全部 {len(local_release['packages'])} 件资产大小、GitHub digest 与 `.sha256` 校验文本完全一致。")
+
+    # 若当前清单包含 v0.0.8+ 独立 CLI 与 dl.aa4c.com 镜像，同步核对上游独立 CLI 与 CDN 签名清单
+    cli_packages = local_release.get("cli_packages")
+    if cli_packages:
+        for cp in cli_packages:
+            cname = cp["name"]
+            c_asset = assets_by_name.get(cname)
+            c_check = assets_by_name.get(cname + ".sha256")
+            if not c_asset or not c_check or c_asset.get("size") != cp["size"]:
+                msg = f"ERROR: upstream standalone CLI mismatch for {cname}"
+                lines.append(f"> [!CAUTION]\n> {msg}")
+                emit_summary(lines, summary_file)
+                print(msg, file=sys.stderr)
+                return 1
+            c_sha = parse_sha256_text(http_get_bytes(c_check["browser_download_url"]), cname)
+            if c_sha != cp["sha256"]:
+                msg = f"ERROR: upstream standalone CLI .sha256 mismatch for {cname}"
+                lines.append(f"> [!CAUTION]\n> {msg}")
+                emit_summary(lines, summary_file)
+                print(msg, file=sys.stderr)
+                return 1
+        cdn_manifest_url = f"https://dl.aa4c.com/releases/{local_tag}/manifest.json"
+        cdn_manifest = json.loads(http_get_bytes(cdn_manifest_url).decode("utf-8"))
+        if cdn_manifest.get("tag") != local_tag or cdn_manifest.get("commit") != local_release["commit"]:
+            msg = f"ERROR: dl.aa4c.com manifest mismatch for {local_tag}"
+            lines.append(f"> [!CAUTION]\n> {msg}")
+            emit_summary(lines, summary_file)
+            print(msg, file=sys.stderr)
+            return 1
+        lines.append(f"- 独立 CLI（{len(cli_packages)} 件）与 `dl.aa4c.com` 发布清单同步一致。")
 
     # 2. 若上游有新版本，只输出审阅提示，绝不静默改写线上清单。
     if preview and preview["tag_name"] != local_tag:

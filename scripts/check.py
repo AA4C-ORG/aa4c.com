@@ -66,6 +66,7 @@ class Parser(HTMLParser):
             v = attrs[attr]
             if tag == "a" and not landing and (
                 v.startswith("https://github.com/AA4C-ORG/AA4C")
+                or v.startswith("https://dl.aa4c.com/")
                 or v in ("mailto:dev@aa4c.com", "mailto:support@aa4c.com")
             ):
                 if v.startswith("https://"):
@@ -115,6 +116,27 @@ assert tasks["source_commit"] == ref["commit"] == release["commit"] == install_s
 assert install_spec["release_manifest"] == ref["artifacts"]
 assert (root / "install/index.html").is_file(), "missing /install/ page"
 assert (root / "install.md").is_file(), "missing /install.md plain doc"
+assert (root / "install.sh").is_file(), "missing /install.sh"
+assert (root / "install.sh.sha256").is_file(), "missing /install.sh.sha256"
+assert (root / "install.ps1").is_file(), "missing /install.ps1"
+assert (root / "install.ps1.sha256").is_file(), "missing /install.ps1.sha256"
+assert (root / "keys/release-signing.pub").is_file(), "missing /keys/release-signing.pub"
+
+# Verify embedded signing key in installers matches static/keys/release-signing.pub byte-for-byte
+import hashlib
+
+pub_key_line = (root / "keys/release-signing.pub").read_text(encoding="utf-8").strip()
+assert "release@aa4c.com" in pub_key_line and "ssh-ed25519 " in pub_key_line
+for inst_name in ("install.sh", "install.ps1"):
+    inst_bytes = (root / inst_name).read_bytes()
+    inst_text = inst_bytes.decode("utf-8")
+    assert pub_key_line in inst_text, f"{inst_name} embedded key diverged from keys/release-signing.pub"
+    calc_sha = hashlib.sha256(inst_bytes).hexdigest()
+    sha_line = (root / f"{inst_name}.sha256").read_text(encoding="utf-8").strip()
+    assert sha_line == f"{calc_sha}  {inst_name}", (
+        f"{inst_name}.sha256 mismatch: expected '{calc_sha}  {inst_name}', got '{sha_line}'"
+    )
+
 install_html = (root / "install/index.html").read_text()
 install_md = (root / "install.md").read_text()
 assert ref["version"] in install_html and ref["version"] in install_md
@@ -141,6 +163,19 @@ for p in release["packages"]:
     it = install_by_pkg[p["name"]]
     assert it["sha256"] == p["sha256"] and it["target"] == p["target"]
     assert it["components"] == p["components"] and it["verify_args"] == p["verify_args"]
+    if "cdn_url" in p:
+        assert p["cdn_url"] == "https://dl.aa4c.com/releases/" + ref["version"] + "/" + p["name"]
+
+cli_packages = release.get("cli_packages")
+if cli_packages is not None:
+    assert len(cli_packages) == len(release["packages"])
+    download_html = (root / "download/index.html").read_text()
+    for cp in cli_packages:
+        assert re.fullmatch(r"[0-9a-f]{64}", cp["sha256"])
+        assert re.fullmatch(r"[0-9a-f]{64}", cp["binary_sha256"])
+        assert cp["url"] == "https://dl.aa4c.com/releases/" + ref["version"] + "/" + cp["name"]
+        assert cp["github_url"] == "https://github.com/AA4C-ORG/AA4C/releases/download/" + ref["version"] + "/" + cp["name"]
+        assert cp["sha256"] in download_html and cp["sha256"] in install_html
 
 headers_text = (root / "_headers").read_text()
 assert "connect-src 'none'" in headers_text

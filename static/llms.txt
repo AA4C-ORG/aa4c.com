@@ -5,7 +5,8 @@
 ## Discovery
 
 - [Machine index](https://aa4c.com/agents/index.json) — stable and preview channels are separate.
-- [Install guide (plain text)](https://aa4c.com/install.md) — verified installation manifest, SHA-256 policy, and zero-side-effect checks.
+- [Install guide (plain text)](https://aa4c.com/install.md) — verified installation manifest, SHA-256 policy, offline import, and zero-side-effect checks.
+- [Official CLI installers](https://aa4c.com/install/) — `/install.sh` (macOS/Linux) and `/install.ps1` (Windows) with `.sha256` checksums, OpenSSH Ed25519 signature verification (`/keys/release-signing.pub`), and multi-origin fallback (`https://dl.aa4c.com` -> GitHub Releases).
 - [Agent guide](https://aa4c.com/agents/) — CLI, MCP and user consent.
 - [Task guides](https://aa4c.com/docs/) — prerequisites and feature limitations.
 - [Security](https://aa4c.com/security/) — trust boundaries and disclosure.

@@ -43,7 +43,7 @@ aa4c mcp config --client codex" /> }}<p>先核对版本、提交号、常驻状�
 </div>
 <section class="wrap block ruled" id="resources"><div class="sectionTitle"><h2>给 Agent 的资料</h2>{{ <line url="/llms.txt" label="llms.txt" /> }}</div>
 <div class="resources">
-{% for item in [["/agents/index.json","版本与入口","先判断发布通道和版本，再查对应目录。"],["/install.md","安装说明（纯文本）","面向 Agent 与终端的零脚本安装与核验规则。"],[channel.install,"机器安装清单","目标三元组、精确包内组件路径与自检参数。"],[channel.registry,"内置命令","随发布版本导出，不含动态插件与会话授权。"],[channel.tasks,"任务指南","六个场景的前提、人工步骤和已知限制。"],[channel.artifacts,"发布清单","桌面架构、文件名、大小和 SHA-256。"]] %}<a href="{{item[0] | safe}}"><b>{{item[1]}}</b><p>{{item[2]}}</p><code>{{item[0]}}</code>{{ <icon id="arr" /> }}</a>{% endfor %}
+{% for item in [["/agents/index.json","版本与入口","先判断发布通道和版本，再查对应目录。"],["/install.md","安装说明（纯文本）","面向 Agent 与终端的零脚本安装与核验规则。"],[channel.install,"机器安装清单","目标三元组、精确包内组件路径与自检参数。"],["/keys/release-signing.pub","发布验签公钥","OpenSSH Ed25519 allowed_signers 官方验签公钥。"],[channel.registry,"内置命令","随发布版本导出，不含动态插件与会话授权。"],[channel.tasks,"任务指南","六个场景的前提、人工步骤和已知限制。"],[channel.artifacts,"发布清单","桌面架构、文件名、大小和 SHA-256。"]] %}<a href="{{item[0] | safe}}"><b>{{item[1]}}</b><p>{{item[2]}}</p><code>{{item[0]}}</code>{{ <icon id="arr" /> }}</a>{% endfor %}
 </div>
 <div class="buttons">{{ <line url={channel.skill} label="查看主仓 Agent 技能说明" external={true} /> }}</div>
 </section>{% endblock content %}

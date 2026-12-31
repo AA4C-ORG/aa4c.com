@@ -34,6 +34,9 @@ jobs:
       - name: Build and run static security/integrity checks
         run: bash scripts/build-pages.sh
 
+      - name: Run isolated installer end-to-end tests (no GitHub / no internet)
+        run: python3 scripts/test_installer.py
+
   browser-qa:
     name: browser QA (multi-viewport, dark/no-JS, fragment safety)
     runs-on: ubuntu-latest
