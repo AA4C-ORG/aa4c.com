@@ -8,6 +8,9 @@
 {% set mac_sha %}{% for p in release.packages %}{% if p.os == "macOS" %}{{p.sha256}}{% endif %}{% endfor %}{% endset %}
 {% set lin_sha %}{% for p in release.packages %}{% if p.os == "Linux" %}{{p.sha256}}{% endif %}{% endfor %}{% endset %}
 {% set win_sha %}{% for p in release.packages %}{% if p.os == "Windows" %}{{p.sha256}}{% endif %}{% endfor %}{% endset %}
+{% set cli_mac_sha %}{% if release.cli_packages %}{% for p in release.cli_packages %}{% if p.os == "macOS" %}{{p.sha256}}{% endif %}{% endfor %}{% endif %}{% endset %}
+{% set cli_lin_sha %}{% if release.cli_packages %}{% for p in release.cli_packages %}{% if p.os == "Linux" %}{{p.sha256}}{% endif %}{% endfor %}{% endif %}{% endset %}
+{% set cli_win_sha %}{% if release.cli_packages %}{% for p in release.cli_packages %}{% if p.os == "Windows" %}{{p.sha256}}{% endif %}{% endfor %}{% endif %}{% endset %}
 {% set agent_prompt %}{% if release.cli_packages %}请为当前用户安装 AA4C CLI {{release.tag}} 预览版：优先从 https://dl.aa4c.com 获取官方签名清单（主源不可用时再回退 GitHub Releases），自动匹配系统和处理器，先校验官方 OpenSSH Ed25519 签名与 SHA-256，已有版本或校验不符就停，安装后用 `aa4c version --json` 与 `aa4c doctor --json` 做无副作用验证并告诉我路径，不启动服务、不改我的 MCP 配置。{% else %}请从 AA4C-ORG/AA4C 的官方 GitHub Release 为当前用户安装 AA4C CLI {{release.tag}} 预览版，自动匹配系统和架构，与 https://aa4c.com/releases/{{release.tag}}.json 核对 SHA-256，已有版本或校验不符就停，安装后用 `aa4c version --json` 与 `aa4c doctor --json` 做无副作用验证并告诉我路径，不启动服务、不改我的 MCP 配置。{% endif %}{% endset %}
 {% set unix_installer_cmd %}curl --proto '=https' --proto-redir '=https' -fsSL https://aa4c.com/install.sh -o install.sh
 printf '%s  install.sh\n' '{{install_sh_sha}}' | (sha256sum -c - 2>/dev/null || shasum -a 256 -c -)
@@ -16,21 +19,25 @@ sh ./install.sh --channel preview{% endset %}
 Invoke-WebRequest -Uri $url -OutFile .\install.ps1 -UseBasicParsing
 if ((Get-FileHash -Algorithm SHA256 .\install.ps1).Hash.ToLowerInvariant() -ne '{{install_ps1_sha}}') { throw 'install.ps1 SHA-256 mismatch' }
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -Channel preview{% endset %}
-{% set offline_unix_cmd %}# 把下载好的官方组合包或独立 CLI 包（原文件名不变）与 install.sh 放在同一目录：
-sh ./install.sh --offline ./aa4c-{{release.tag}}-aarch64-apple-darwin.tar.gz --sha256 {{mac_sha | trim}}
+{% set offline_unix_cmd %}# 把下载好的官方独立 CLI 包或桌面组合包（原文件名不变）与 install.sh 放在同一目录：
+{% if release.cli_packages %}sh ./install.sh --offline ./aa4c-cli-{{release.tag}}-aarch64-apple-darwin.tar.gz --sha256 {{cli_mac_sha | trim}}
+# 或使用签名清单离线验签（macOS / Linux 通用，支持独立 CLI 包或桌面组合包）：
+# sh ./install.sh --offline ./aa4c-{{release.tag}}-<target>.tar.gz --manifest ./manifest.json --manifest-sig ./manifest.json.sig
+# 桌面组合包参考摘要：macOS={{mac_sha | trim}} Linux={{lin_sha | trim}}{% else %}sh ./install.sh --offline ./aa4c-{{release.tag}}-aarch64-apple-darwin.tar.gz --sha256 {{mac_sha | trim}}
 # 或使用 v0.0.8+ 签名清单离线验签：
-# sh ./install.sh --offline ./aa4c-cli-vX.Y.Z-<target>.tar.gz --manifest ./manifest.json --manifest-sig ./manifest.json.sig{% endset %}
+# sh ./install.sh --offline ./aa4c-cli-vX.Y.Z-<target>.tar.gz --manifest ./manifest.json --manifest-sig ./manifest.json.sig{% endif %}{% endset %}
 {% set offline_win_cmd %}# Windows PowerShell 离线验证并只提取 aa4c.exe：
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -Offline .\aa4c-{{release.tag}}-x86_64-pc-windows-msvc.zip -Sha256 {{win_sha | trim}}{% endset %}
+{% if release.cli_packages %}powershell -ExecutionPolicy Bypass -File .\install.ps1 -Offline .\aa4c-cli-{{release.tag}}-x86_64-pc-windows-msvc.zip -Sha256 {{cli_win_sha | trim}}
+# 桌面组合包参考摘要：Windows={{win_sha | trim}}{% else %}powershell -ExecutionPolicy Bypass -File .\install.ps1 -Offline .\aa4c-{{release.tag}}-x86_64-pc-windows-msvc.zip -Sha256 {{win_sha | trim}}{% endif %}{% endset %}
 {% set unix_script %}(
   set -eu
   case "$(uname -s)-$(uname -m)" in
     Darwin-arm64)
-      pkg=aa4c-{{release.tag}}-aarch64-apple-darwin
-      sha={{mac_sha | trim}} ;;
+      pkg={% if release.cli_packages %}aa4c-cli-{{release.tag}}-aarch64-apple-darwin{% else %}aa4c-{{release.tag}}-aarch64-apple-darwin{% endif %}
+      sha={% if release.cli_packages %}{{cli_mac_sha | trim}}{% else %}{{mac_sha | trim}}{% endif %} ;;
     Linux-x86_64)
-      pkg=aa4c-{{release.tag}}-x86_64-unknown-linux-gnu
-      sha={{lin_sha | trim}} ;;
+      pkg={% if release.cli_packages %}aa4c-cli-{{release.tag}}-x86_64-unknown-linux-gnu{% else %}aa4c-{{release.tag}}-x86_64-unknown-linux-gnu{% endif %}
+      sha={% if release.cli_packages %}{{cli_lin_sha | trim}}{% else %}{{lin_sha | trim}}{% endif %} ;;
     *) echo '此示例仅支持 Apple Silicon macOS 和 x86_64 GNU/Linux' >&2; exit 2 ;;
   esac
   dest="$HOME/.local/bin"
@@ -41,7 +48,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Offline .\aa4c-{{release
   work=$(mktemp -d "$dest/.aa4c.XXXXXXXX")
   trap 'rm -rf "$work"' EXIT
   cd "$work"
-  curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 "https://github.com/AA4C-ORG/AA4C/releases/download/{{release.tag}}/$pkg.tar.gz" -o package.tar.gz
+  curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 "{% if release.cli_packages %}https://dl.aa4c.com/releases/{{release.tag}}{% else %}https://github.com/AA4C-ORG/AA4C/releases/download/{{release.tag}}{% endif %}/$pkg.tar.gz" -o package.tar.gz
   if command -v sha256sum >/dev/null; then
     printf '%s  package.tar.gz\n' "$sha" | sha256sum -c -
   else
@@ -59,8 +66,8 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Offline .\aa4c-{{release
         [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -ne 'X64') {
         throw '只支持 x64 Windows'
     }
-    $pkg = 'aa4c-{{release.tag}}-x86_64-pc-windows-msvc'
-    $sha = '{{win_sha | trim}}'
+    $pkg = '{% if release.cli_packages %}aa4c-cli-{{release.tag}}-x86_64-pc-windows-msvc{% else %}aa4c-{{release.tag}}-x86_64-pc-windows-msvc{% endif %}'
+    $sha = '{% if release.cli_packages %}{{cli_win_sha | trim}}{% else %}{{win_sha | trim}}{% endif %}'
     $bin = Join-Path $env:LOCALAPPDATA 'Programs\AA4C\bin'
     $dest = Join-Path $bin 'aa4c.exe'
     if ((Get-Command aa4c -ErrorAction SilentlyContinue) -or (Test-Path -LiteralPath $dest)) {
@@ -71,7 +78,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Offline .\aa4c-{{release
     New-Item -ItemType Directory -Path $stage | Out-Null
     try {
         $zip = Join-Path $stage 'package.zip'
-        $url = 'https://github.com/AA4C-ORG/AA4C/releases/download/{{release.tag}}/' + $pkg + '.zip'
+        $url = '{% if release.cli_packages %}https://dl.aa4c.com/releases/{{release.tag}}/{% else %}https://github.com/AA4C-ORG/AA4C/releases/download/{{release.tag}}/{% endif %}' + $pkg + '.zip'
         Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
         if ((Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant() -ne $sha) {
             throw 'SHA-256 不匹配'

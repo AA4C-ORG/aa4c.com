@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "channel": "preview",
+  "version": "v0.0.8",
+  "source_commit": "02f0ac2efe414be42adfa98052d95aaaa8e8498c",
+  "source_repo": "AA4C-ORG/AA4C",
+  "cdn_origin": "https://dl.aa4c.com",
+  "signed_channel_pointer": "https://dl.aa4c.com/channels/preview.json",
+  "signed_channel_pointer_sig": "https://dl.aa4c.com/channels/preview.json.sig",
+  "signed_manifest": "https://dl.aa4c.com/releases/v0.0.8/manifest.json",
+  "signed_manifest_sig": "https://dl.aa4c.com/releases/v0.0.8/manifest.json.sig",
+  "release_signing_key": "/keys/release-signing.pub",
+  "signing_key_fingerprint": "SHA256:oZUgoLvLvHXnNmoFOg1l/rp/jv0eoaMfEcVVwxlXw3M",
+  "release_manifest": "/releases/v0.0.8.json",
+  "human_page": "/install/",
+  "plain_doc": "/install.md",
+  "installers": {
+    "unix": {
+      "url": "/install.sh",
+      "checkurl": "/install.sh.sha256"
+    },
+    "windows": {
+      "url": "/install.ps1",
+      "checkurl": "/install.ps1.sha256"
+    }
+  },
+  "cargo_command": "cargo install --git https://github.com/AA4C-ORG/AA4C.git --tag v0.0.8 --locked aa4c",
+  "verify_commands": [
+    "aa4c version --json",
+    "aa4c doctor --json",
+    "aa4c commands --json"
+  ],
+  "mcp_config_examples": {
+    "codex": "aa4c mcp config --client codex",
+    "claude": "aa4c mcp config --client claude"
+  },
+  "policy": {
+    "stable_available": false,
+    "require_explicit_preview_consent": true,
+    "require_openssh_signature_verification": true,
+    "prefer_cdn_origin_with_github_fallback": true,
+    "never_follow_main_branch": true,
+    "never_overwrite_existing_binary": true,
+    "never_edit_mcp_config_automatically": true,
+    "never_start_resident_daemon_during_install": true,
+    "stop_on_checksum_or_arch_mismatch": true,
+    "preserve_identity_and_inbox_on_uninstall": true
+  },
+  "targets": [
+    {
+      "target": "aarch64-apple-darwin",
+      "os": "macOS",
+      "arch": "Apple Silicon",
+      "package": "aa4c-v0.0.8-aarch64-apple-darwin.tar.gz",
+      "size": 12619070,
+      "url": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.8/aa4c-v0.0.8-aarch64-apple-darwin.tar.gz",
+      "cdn_url": "https://dl.aa4c.com/releases/v0.0.8/aa4c-v0.0.8-aarch64-apple-darwin.tar.gz",
+      "sha256": "e9aff2481e50447c825b7a67e47f3eb3c5ca0c410290abb6b6ad213479dd62da",
+      "checkurl": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.8/aa4c-v0.0.8-aarch64-apple-darwin.tar.gz.sha256",
+      "cli_package": {
+        "name": "aa4c-cli-v0.0.8-aarch64-apple-darwin.tar.gz",
+        "size": 5077422,
+        "sha256": "221ce24915c2ea446fcf48f1ca8038642ef47080396c52191ef1b9adc3614a11",
+        "binary_path": "aa4c-cli-v0.0.8-aarch64-apple-darwin/aa4c",
+        "binary_sha256": "59f3029da0a90774e339d00675ca3de8cb9d26f499f12669b00c2319820b515e",
+        "url": "https://dl.aa4c.com/releases/v0.0.8/aa4c-cli-v0.0.8-aarch64-apple-darwin.tar.gz",
+        "github_url": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.8/aa4c-cli-v0.0.8-aarch64-apple-darwin.tar.gz"
+      },
+      "components": {
+        "cli": "aa4c-v0.0.8-aarch64-apple-darwin/aa4c",
+        "desktop": "aa4c-v0.0.8-aarch64-apple-darwin/aa4c-desktop"
+      },
+      "verify_args": [
+        "version",
+        "--json"
+      ]
+    },
+    {
+      "target": "x86_64-pc-windows-msvc",
+      "os": "Windows",
+      "arch": "x86_64",
+      "package": "aa4c-v0.0.8-x86_64-pc-windows-msvc.zip",
+      "size": 12815491,
+      "url": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.8/aa4c-v0.0.8-x86_64-pc-windows-msvc.zip",
+      "cdn_url": "https://dl.aa4c.com/releases/v0.0.8/aa4c-v0.0.8-x86_64-pc-windows-msvc.zip",
+      "sha256": "d0f2d46b622c0ffd5f25e6df7e25011da64edbb319250b7b37516ab391ba7448",
+      "checkurl": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.8/aa4c-v0.0.8-x86_64-pc-windows-msvc.zip.sha256",
+      "cli_package": {
+        "name": "aa4c-cli-v0.0.8-x86_64-pc-windows-msvc.zip",
+        "size": 5286464,
+        "sha256": "58561453a7166c7ff1464295ef279b89b687ef74bad365a7a350fb41ce4040c8",
+        "binary_path": "aa4c-cli-v0.0.8-x86_64-pc-windows-msvc/aa4c.exe",
+        "binary_sha256": "d0b8bc474a15ae4bca133a5787929f4e3c0a07231369e1fd339c5ccc677badf5",
+        "url": "https://dl.aa4c.com/releases/v0.0.8/aa4c-cli-v0.0.8-x86_64-pc-windows-msvc.zip",
+        "github_url": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.8/aa4c-cli-v0.0.8-x86_64-pc-windows-msvc.zip"
+      },
+      "components": {
+        "cli": "aa4c-v0.0.8-x86_64-pc-windows-msvc/aa4c.exe",
+        "desktop": "aa4c-v0.0.8-x86_64-pc-windows-msvc/aa4c-desktop.exe"
+      },
+      "verify_args": [
+        "version",
+        "--json"
+      ]
+    },
+    {
+      "target": "x86_64-unknown-linux-gnu",
+      "os": "Linux",
+      "arch": "x86_64",
+      "package": "aa4c-v0.0.8-x86_64-unknown-linux-gnu.tar.gz",
+      "size": 16584966,
+      "url": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.8/aa4c-v0.0.8-x86_64-unknown-linux-gnu.tar.gz",
+      "cdn_url": "https://dl.aa4c.com/releases/v0.0.8/aa4c-v0.0.8-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "961913a162370f4bdb739aed20f892748bf16abe0f6218aea33871699095c15e",
+      "checkurl": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.8/aa4c-v0.0.8-x86_64-unknown-linux-gnu.tar.gz.sha256",
+      "cli_package": {
+        "name": "aa4c-cli-v0.0.8-x86_64-unknown-linux-gnu.tar.gz",
+        "size": 5685012,
+        "sha256": "24ca244069ee637f764a714acb7b99cba9de3b7b3f3a670bde39ba0617c062bd",
+        "binary_path": "aa4c-cli-v0.0.8-x86_64-unknown-linux-gnu/aa4c",
+        "binary_sha256": "faaa011116c79593e46b984826a17d2374e4ea97385be3c2b82a0c8d9fdcdd70",
+        "url": "https://dl.aa4c.com/releases/v0.0.8/aa4c-cli-v0.0.8-x86_64-unknown-linux-gnu.tar.gz",
+        "github_url": "https://github.com/AA4C-ORG/AA4C/releases/download/v0.0.8/aa4c-cli-v0.0.8-x86_64-unknown-linux-gnu.tar.gz"
+      },
+      "components": {
+        "cli": "aa4c-v0.0.8-x86_64-unknown-linux-gnu/aa4c",
+        "desktop": "aa4c-v0.0.8-x86_64-unknown-linux-gnu/aa4c-desktop"
+      },
+      "verify_args": [
+        "version",
+        "--json"
+      ]
+    }
+  ]
+}

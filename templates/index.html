@@ -7,7 +7,7 @@
 <h1>文件直传<br>设备互联<span>。</span></h1>
 <p><span>把文件发给身边的人，也能传到远方的设备。</span>用 AA4C 自己发，或授权 Agent 帮你发。</p>
 <div class="buttons">{{ <act url="/download/" text="下载 AA4C" icon="down" style="primary" /> }}{{ <act url="/agents/" text="接入 Agent" icon="term" /> }}</div>
-{% set hero_agent_prompt %}请从 AA4C-ORG/AA4C 的官方 GitHub Release 为当前用户安装 AA4C CLI {{release.tag}} 预览版，自动匹配系统和架构，与 https://aa4c.com/releases/{{release.tag}}.json 核对 SHA-256，已有版本或校验不符就停，安装后用 `aa4c version --json` 与 `aa4c doctor --json` 做无副作用验证并告诉我路径，不启动服务、不改我的 MCP 配置。{% endset %}
+{% set hero_agent_prompt %}{% if release.cli_packages %}请为当前用户安装 AA4C CLI {{release.tag}} 预览版：优先从 https://dl.aa4c.com 获取官方签名清单（主源不可用时再回退 GitHub Releases），自动匹配系统和处理器，先校验官方 OpenSSH Ed25519 签名与 SHA-256，已有版本或校验不符就停，安装后用 `aa4c version --json` 与 `aa4c doctor --json` 做无副作用验证并告诉我路径，不启动服务、不改我的 MCP 配置。{% else %}请从 AA4C-ORG/AA4C 的官方 GitHub Release 为当前用户安装 AA4C CLI {{release.tag}} 预览版，自动匹配系统和架构，与 https://aa4c.com/releases/{{release.tag}}.json 核对 SHA-256，已有版本或校验不符就停，安装后用 `aa4c version --json` 与 `aa4c doctor --json` 做无副作用验证并告诉我路径，不启动服务、不改我的 MCP 配置。{% endif %}{% endset %}
 <details class="quietinstall"><summary>让 Agent 帮我安装</summary>
 <p>把下面这句话复制给具备本机终端能力的 Agent（如 Codex、Claude Code）；安装前会核对官方 SHA-256，不启动服务、不改 MCP 配置。</p>
 {{ <cmd s={hero_agent_prompt} /> }}
