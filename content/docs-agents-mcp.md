@@ -7,7 +7,7 @@ template = "article.html"
 
 ## 只读检查
 
-在已配置的 MCP 客户端里，先请它列出会话可用工具并查询引擎状态与本机指纹。先用单独的测试目录（在 zsh 下用 `"docs=$HOME/test-dir"` 而非 `docs=~/test-dir`），不要授权整个主目录。未接入时可先用 `aa4c commands --json` 或 `aa4c run inbox.list --params '{}' --json` 读取状态。
+在已配置的 MCP 客户端里，先读取会话能力清单资源 `aa4c://session`，并请它列出会话可用工具、查询引擎状态与本机指纹（未显式开启 `--allow-share` / `--allow-tunnel` / `--allow-trust` 时，对应工具不会暴露在 `tools/list` 中）。先用单独的测试目录（在 zsh 下用 `"docs=$HOME/test-dir"` 而非 `docs=~/test-dir`），不要授权整个主目录。未接入时可先用 `aa4c commands --json` 或 `aa4c run inbox.list --params '{}' --json` 读取状态。
 
 ## 共享同一常驻引擎与启动顺序
 
