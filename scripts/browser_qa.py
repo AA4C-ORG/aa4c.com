@@ -65,7 +65,8 @@ def main() -> None:
         rules = {}
         for group in headers:
             scope, *lines = group.splitlines()
-            if path.startswith(scope.rstrip("*")):
+            matched = path.startswith(scope[:-1]) if scope.endswith("*") else path == scope
+            if matched:
                 for line in lines:
                     key, value = line.strip().split(": ", 1)
                     rules[key] = (rules[key] + ", " if key in rules else "") + value
