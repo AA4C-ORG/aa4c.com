@@ -22,11 +22,11 @@
 {% else %}
 <p class="lead">开发者预览通道。以下内容按已发布的安装包整理，功能在开发分支上的变化会在相应版本发布后更新。</p>
 <h2>{{release.tag}} &nbsp; · &nbsp; {{release.published | date(format="%Y 年 %m 月 %d 日")}}</h2>
-<p>macOS Apple Silicon、Windows x86_64 与 Linux x86_64 三个压缩包均含桌面版和无界面版。本版内置 {{channel.command_count}} 条命令，重点修复了跨进程 IPC 相对路径解析、发送队列与一次性取件 BLAKE3 文件版本指纹锁、重名设备/联系人歧义零发送与零吊销拦截、三端（桌面/Android/iOS）邀请双向审批与离线预览、一次性取件持久化核销状态机、MCP 先启 IPC 共享与短命 CLI 拦截、跨主机自建中转站出站绑定/去通配通告/TCP 回退合并，以及草稿校验不可变发布流。</p>
+<p>macOS Apple Silicon、Windows x86_64 与 Linux x86_64 三个压缩包均含桌面版和无界面版。本版内置 {{channel.command_count}} 条命令，完成了自有设备三端入组向导、多主设备 2-of-N 联签升格与离线恢复码恢复、局域网签名发现信标加固，并补齐空间同步分层到达确认、大目录按编码字节数分页断点续传，以及 MCP 能力清单（<code>aa4c://session</code>）、按授权开关过滤与跨调用累计发送字节预算。</p>
 <div class="buttons">{{ <act url="/download/" text="下载和校验" icon="down" style="primary" /> }}{{ <act url={release.url} text="原始发布页" icon="ext" /> }}</div>
-<h2>仍在联调与待验收</h2><ul><li>三机跨公网与复杂 NAT 下的 UDP/TCP 自建中转站与远程访问实测。</li><li>两台全新物理设备入组向导、多主设备恢复、大目录按字节分页增量同步与系统原生密钥链。</li><li>Android / iOS 正式签名包分发、系统链接接管与国内应用商店合规调研。</li></ul>
+<h2>仍在联调与待验收</h2><ul><li>三机跨公网与复杂 NAT 下的 UDP/TCP 自建中转站与远程访问实测。</li><li>跨平台真机入组联调、万级相册长跑、桌面与移动端系统原生密钥链集成。</li><li>Android / iOS 正式签名包分发、系统链接接管与国内应用商店合规调研。</li></ul>
 <p class="notice">使用测试文件，先保留原件。重要数据请另做独立备份。</p>
-<h2>早期版本</h2><p><a href="https://github.com/AA4C-ORG/AA4C/releases/tag/v0.0.4" rel="noopener noreferrer">v0.0.4 ↗</a> &nbsp; · &nbsp; <a href="https://github.com/AA4C-ORG/AA4C/releases/tag/v0.0.3" rel="noopener noreferrer">v0.0.3 ↗</a> &nbsp; · &nbsp; <a href="https://github.com/AA4C-ORG/AA4C/releases/tag/v0.0.2" rel="noopener noreferrer">v0.0.2 ↗</a> &nbsp; · &nbsp; <a href="https://github.com/AA4C-ORG/AA4C/releases/tag/v0.0.1" rel="noopener noreferrer">v0.0.1 ↗</a></p>
+<h2>早期版本</h2><p><a href="https://github.com/AA4C-ORG/AA4C/releases/tag/v0.0.5" rel="noopener noreferrer">v0.0.5 ↗</a> &nbsp; · &nbsp; <a href="https://github.com/AA4C-ORG/AA4C/releases/tag/v0.0.4" rel="noopener noreferrer">v0.0.4 ↗</a> &nbsp; · &nbsp; <a href="https://github.com/AA4C-ORG/AA4C/releases/tag/v0.0.3" rel="noopener noreferrer">v0.0.3 ↗</a> &nbsp; · &nbsp; <a href="https://github.com/AA4C-ORG/AA4C/releases/tag/v0.0.2" rel="noopener noreferrer">v0.0.2 ↗</a> &nbsp; · &nbsp; <a href="https://github.com/AA4C-ORG/AA4C/releases/tag/v0.0.1" rel="noopener noreferrer">v0.0.1 ↗</a></p>
 {{ <line url={"https://github.com/AA4C-ORG/AA4C/blob/" ~ channel.commit ~ "/CHANGELOG.md"} label="完整变更历史" external={true} /> }}
 {% endif %}</article></div>
 {% endblock content %}
