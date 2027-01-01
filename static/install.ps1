@@ -33,6 +33,7 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
 
 # Trusted AA4C release signing key (must stay byte-identical with keys/release-signing.pub)
 $DEFAULT_ALLOWED_SIGNERS = 'release@aa4c.com namespaces="aa4c-release-manifest,aa4c-release-channel,aa4c-installer" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBTI4E79QGnzY9dYdzMKwwJVRtQh2wZJwONZPDvKTbAy'
@@ -125,24 +126,33 @@ function Verify-SshSignature([string]$DataFile, [string]$SigFile, [string]$Names
         Exit-Result $EXIT_SIGNATURE 'error' 'signature_invalid' "Missing data or signature file for $Label"
     }
     $keygen = Find-SshKeygen
-    $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = $keygen
-    $psi.Arguments = "-Y verify -f `"$SignersPath`" -I `"$SIGNER_IDENTITY`" -n `"$Namespace`" -s `"$SigFile`""
-    $psi.RedirectStandardInput = $true
-    $psi.RedirectStandardOutput = $true
-    $psi.RedirectStandardError = $true
-    $psi.UseShellExecute = $false
-    $psi.CreateNoWindow = $true
-    $proc = [System.Diagnostics.Process]::Start($psi)
-    $bytes = [System.IO.File]::ReadAllBytes($DataFile)
-    $proc.StandardInput.BaseStream.Write($bytes, 0, $bytes.Length)
-    $proc.StandardInput.BaseStream.Flush()
-    $proc.StandardInput.Close()
-    $null = $proc.StandardOutput.ReadToEnd()
-    $stderr = $proc.StandardError.ReadToEnd()
-    $proc.WaitForExit()
-    if ($proc.ExitCode -ne 0) {
-        Exit-Result $EXIT_SIGNATURE 'error' 'signature_invalid' "OpenSSH Ed25519 signature verification failed for $Label ($stderr)"
+    # Use file-handle redirection (Start-Process -RedirectStandardInput) instead of .NET anonymous
+    # pipe writes, which can hang on Windows built-in OpenSSH_for_Windows_9.5p2.
+    $outFile = Join-Path $script:WorkDir ("kg-out-" + [guid]::NewGuid().ToString('N') + '.txt')
+    $errFile = Join-Path $script:WorkDir ("kg-err-" + [guid]::NewGuid().ToString('N') + '.txt')
+    try {
+        $argList = @(
+            '-Y', 'verify',
+            '-f', "`"$SignersPath`"",
+            '-I', "`"$SIGNER_IDENTITY`"",
+            '-n', "`"$Namespace`"",
+            '-s', "`"$SigFile`""
+        )
+        $proc = Start-Process -FilePath $keygen `
+            -ArgumentList $argList `
+            -RedirectStandardInput $DataFile `
+            -RedirectStandardOutput $outFile `
+            -RedirectStandardError $errFile `
+            -NoNewWindow -Wait -PassThru
+        if ($proc.ExitCode -ne 0) {
+            $stderr = ''
+            if (Test-Path -LiteralPath $errFile) {
+                $stderr = (Get-Content -LiteralPath $errFile -Raw -ErrorAction SilentlyContinue)
+            }
+            Exit-Result $EXIT_SIGNATURE 'error' 'signature_invalid' "OpenSSH Ed25519 signature verification failed for $Label ($($stderr.Trim()))"
+        }
+    } finally {
+        Remove-Item -LiteralPath $outFile, $errFile -Force -ErrorAction SilentlyContinue
     }
 }
 
@@ -546,7 +556,7 @@ if ($DryRun) {
 
 # 3. Single-entry ZIP extraction (prevents ZipSlip)
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$stagedBin = Join-Path $script:WorkDir 'aa4c.exe.staged'
+$stagedBin = Join-Path $script:WorkDir 'aa4c.staged.exe'
 try {
     $zip = [System.IO.Compression.ZipFile]::OpenRead($archivePath)
     try {
@@ -570,14 +580,27 @@ if ($expectedBinSha -and $script:BinarySha -ne $expectedBinSha) {
     Exit-Result $EXIT_CHECKSUM 'error' 'checksum_mismatch' "Extracted binary SHA-256 mismatch (got $($script:BinarySha), expected $expectedBinSha)"
 }
 
+function Invoke-NativeQuiet([string]$ExePath, [string[]]$CliArgs) {
+    $outFile = Join-Path $script:WorkDir ("chk-out-" + [guid]::NewGuid().ToString('N') + '.txt')
+    $errFile = Join-Path $script:WorkDir ("chk-err-" + [guid]::NewGuid().ToString('N') + '.txt')
+    try {
+        $proc = Start-Process -FilePath $ExePath `
+            -ArgumentList $CliArgs `
+            -RedirectStandardOutput $outFile `
+            -RedirectStandardError $errFile `
+            -NoNewWindow -Wait -PassThru
+        return $proc.ExitCode
+    } finally {
+        Remove-Item -LiteralPath $outFile, $errFile -Force -ErrorAction SilentlyContinue
+    }
+}
+
 # 4. Zero-side-effect self-check
 if (-not $SkipExecVerify) {
-    & $stagedBin version --json *> $null
-    if ($LASTEXITCODE -ne 0) {
+    if ((Invoke-NativeQuiet $stagedBin @('version', '--json')) -ne 0) {
         Exit-Result $EXIT_VERIFY_FAILED 'error' 'verify_failed' "Staged aa4c.exe failed zero-side-effect 'version --json' check"
     }
-    & $stagedBin commands --json *> $null
-    if ($LASTEXITCODE -ne 0) {
+    if ((Invoke-NativeQuiet $stagedBin @('commands', '--json')) -ne 0) {
         Exit-Result $EXIT_VERIFY_FAILED 'error' 'verify_failed' "Staged aa4c.exe failed zero-side-effect 'commands --json' check"
     }
 }
@@ -592,8 +615,8 @@ if (Test-Path -LiteralPath $script:FinalDest) {
         [System.IO.File]::Move($script:FinalDest, $backup)
         [System.IO.File]::Move($stagedBin, $script:FinalDest)
         if (-not $SkipExecVerify) {
-            & $script:FinalDest doctor --json *> $null
-            if ($LASTEXITCODE -ne 0) { throw "doctor --json exited with $LASTEXITCODE" }
+            $docRc = Invoke-NativeQuiet $script:FinalDest @('doctor', '--json')
+            if ($docRc -ne 0) { throw "doctor --json exited with $docRc" }
         }
         Remove-Item -LiteralPath $backup -Force -ErrorAction SilentlyContinue
     } catch {
@@ -607,8 +630,8 @@ if (Test-Path -LiteralPath $script:FinalDest) {
     try {
         [System.IO.File]::Move($stagedBin, $script:FinalDest)
         if (-not $SkipExecVerify) {
-            & $script:FinalDest doctor --json *> $null
-            if ($LASTEXITCODE -ne 0) { throw "doctor --json exited with $LASTEXITCODE" }
+            $docRc = Invoke-NativeQuiet $script:FinalDest @('doctor', '--json')
+            if ($docRc -ne 0) { throw "doctor --json exited with $docRc" }
         }
     } catch {
         Remove-Item -LiteralPath $script:FinalDest -Force -ErrorAction SilentlyContinue

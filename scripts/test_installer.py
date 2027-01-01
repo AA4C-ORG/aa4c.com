@@ -838,6 +838,40 @@ class InstallerIsolatedTests(unittest.TestCase):
         self.assertEqual(rc, 11, res)
         self.assertEqual(res["code"], "network_error")
 
+    def test_13_proxy_connect_header_ignored_by_http_parser(self) -> None:
+        """HTTP/1.1 200 Connection established from an HTTPS proxy must never be parsed as origin 200."""
+        hdr_proxy_only = self.td / "hdr_proxy_only.txt"
+        hdr_proxy_only.write_bytes(
+            b"HTTP/1.1 200 Connection established\r\n"
+            b"Proxy-Agent: test-proxy/1.0\r\n\r\n"
+        )
+        hdr_proxy_then_206 = self.td / "hdr_proxy_then_206.txt"
+        hdr_proxy_then_206.write_bytes(
+            b"HTTP/1.1 200 Connection Established\r\n\r\n"
+            b"HTTP/1.1 206 Partial Content\r\n"
+            b"Content-Range: bytes 1024-2047/2048\r\n\r\n"
+        )
+        hdr_proxy_then_503 = self.td / "hdr_proxy_then_503.txt"
+        hdr_proxy_then_503.write_bytes(
+            b"HTTP/1.0 200 connection established\r\n\r\n"
+            b"HTTP/2 503\r\n\r\n"
+        )
+        script = (
+            f"awk '/^last_http_status\\(\\)/,/^download_with_resume_one_origin\\(\\)/' {INSTALL_SH} "
+            "| sed '$d' > " + str(self.td / "http_helpers.sh") + "\n"
+            f'. "{self.td / "http_helpers.sh"}"\n'
+            f'printf "ONLY=%s\\n" "$(last_http_status "{hdr_proxy_only}")"\n'
+            f'printf "P206=%s\\n" "$(last_http_status "{hdr_proxy_then_206}")"\n'
+            f'printf "CR206=%s\\n" "$(last_content_range "{hdr_proxy_then_206}")"\n'
+            f'printf "P503=%s\\n" "$(last_http_status "{hdr_proxy_then_503}")"\n'
+        )
+        proc = subprocess.run(["sh", "-c", script], capture_output=True, text=True, check=True)
+        kv = dict(line.split("=", 1) for line in proc.stdout.strip().splitlines())
+        self.assertEqual(kv["ONLY"], "")
+        self.assertEqual(kv["P206"], "206")
+        self.assertEqual(kv["CR206"], "bytes 1024-2047/2048")
+        self.assertEqual(kv["P503"], "503")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
