@@ -488,17 +488,20 @@ fetch_small() {
   return 1
 }
 
-# Extract last HTTP status code (handles 302 -> 200/206 redirects cleanly)
+# Extract last origin HTTP status code (handles 302 -> 200/206 redirects cleanly
+# and ignores HTTP proxy CONNECT tunnel headers like "HTTP/1.1 200 Connection established")
 last_http_status() {
   awk '
+    tolower($0) ~ /^http\/[0-9.]+[[:space:]]+200[[:space:]]+connection[[:space:]]+established/ { next }
     /^HTTP\// { code = $2 }
     END { print code }
   ' "$1" | tr -d '\r'
 }
 
-# Extract Content-Range from the final HTTP response header block
+# Extract Content-Range from the final origin HTTP response header block
 last_content_range() {
   awk '
+    tolower($0) ~ /^http\/[0-9.]+[[:space:]]+200[[:space:]]+connection[[:space:]]+established/ { next }
     /^HTTP\// { cr = "" }
     tolower($0) ~ /^content-range:/ {
       val = $0
@@ -583,11 +586,18 @@ download_with_resume_one_origin() {
         fi
       elif [ "$status" = "200" ] && [ -f "$chunk_file" ]; then
         # Server ignored Range and returned full 200: NEVER append; overwrite from byte 0
-        log "Origin returned HTTP 200 instead of 206; rewriting from byte 0 (never appending)"
-        mv "$chunk_file" "$part_file"
-        new_len="$(file_size_bytes "$part_file")"
-        if [ "$curl_rc" -eq 0 ] && [ "$new_len" -eq "$expected_size" ]; then
-          return 0
+        # Guard against 0-byte bodies so a dropped connection never wipes an existing resume prefix
+        chunk_len="$(file_size_bytes "$chunk_file")"
+        if [ "$chunk_len" -gt 0 ] && [ "$chunk_len" -le "$expected_size" ]; then
+          log "Origin returned HTTP 200 instead of 206; rewriting from byte 0 (never appending)"
+          mv "$chunk_file" "$part_file"
+          new_len="$(file_size_bytes "$part_file")"
+          if [ "$curl_rc" -eq 0 ] && [ "$new_len" -eq "$expected_size" ]; then
+            return 0
+          fi
+        else
+          log "Origin returned HTTP 200 with invalid body length ($chunk_len vs expected $expected_size); preserving partial file"
+          rm -f "$chunk_file"
         fi
       elif [ "$status" = "416" ]; then
         log "Origin returned HTTP 416; resetting partial file"
